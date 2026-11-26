@@ -1,0 +1,99 @@
+import { describe, expect, test } from 'vitest';
+import { Chess } from 'chess.js';
+import { reviewMove } from '../src/analysis/review.js';
+
+const START = new Chess().fen();
+const fenAfter = (fen, uci) => {
+  const c = new Chess(fen);
+  c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+  return c.fen();
+};
+const fenOf = (...san) => {
+  const c = new Chess();
+  san.forEach((m) => c.move(m));
+  return c.fen();
+};
+
+/** Falešný engine: vrací připravené výsledky podle FEN, počítá volání. */
+function fakeEngine(table) {
+  return {
+    calls: [],
+    async analyse(fen) {
+      this.calls.push(fen);
+      const r = table[fen];
+      if (!r) throw new Error('neznámá pozice v testu: ' + fen);
+      return r;
+    },
+  };
+}
+
+describe('reviewMove', () => {
+  test('nejlepší tah → výborný', async () => {
+    const eng = fakeEngine({ [START]: { bestMove: 'e2e4', score: { cp: 30 }, pv: ['e2e4', 'e7e5'] } });
+    const r = await reviewMove(eng, START, 'e2e4');
+    expect(r.status).toBe('ok');
+    expect(r.grade).toBe('vyborny');
+    expect(r.moveSan).toBe('e4');
+    expect(r.sentence).toContain('nejlepší');
+  });
+
+  test('visící dáma → hrubá chyba s lepším tahem a variantou', async () => {
+    const before = fenOf('e4', 'e5');
+    const after = fenAfter(before, 'd1g4');
+    const eng = fakeEngine({
+      [before]: { bestMove: 'g1f3', score: { cp: 20 }, pv: ['g1f3', 'b8c6', 'f1b5', 'a7a6'] },
+      [after]: { bestMove: 'd7d5', score: { cp: -800 }, pv: ['d7d5'] },
+    });
+    const r = await reviewMove(eng, before, 'd1g4');
+    expect(r.grade).toBe('hruba');
+    expect(r.moveSan).toBe('Dg4');
+    expect(r.bestMoveSan).toBe('Jf3');
+    expect(r.bestLine).toBe('2. Jf3 Jc6 3. Sb5 a6');
+    expect(r.sentence).toContain('Lepší bylo Jf3');
+    expect(r.sentence).toContain('zhoršuješ');
+    expect(r.sentence).toContain('2. Jf3 Jc6 3. Sb5 a6');
+    expect(r.scoreAfter).toBe('−8,0');
+  });
+
+  test('mat → status mat bez lepšího tahu a bez druhého rozboru', async () => {
+    const before = fenOf('e4', 'e5', 'Bc4', 'Nc6', 'Qh5', 'Nf6');
+    const eng = fakeEngine({ [before]: { bestMove: 'h5f7', score: { mate: 1 }, pv: ['h5f7'] } });
+    const r = await reviewMove(eng, before, 'h5f7');
+    expect(r.status).toBe('mat');
+    expect(r.bestMoveSan).toBeNull();
+    expect(r.moveSan).toBe('Dxf7#');
+  });
+
+  test('pat → status pat', async () => {
+    const before = 'k7/8/2Q5/8/8/8/8/7K w - - 0 1';
+    const eng = fakeEngine({ [before]: { bestMove: 'c6c7', score: { cp: 900 }, pv: ['c6c7'] } });
+    const r = await reviewMove(eng, before, 'c6b6');
+    expect(r.status).toBe('pat');
+    expect(r.bestMoveSan).toBeNull();
+  });
+
+  test('proměna pěšce', async () => {
+    const before = '8/P7/8/8/8/8/8/k6K w - - 0 1';
+    const eng = fakeEngine({ [before]: { bestMove: 'a7a8q', score: { mate: 5 }, pv: ['a7a8q'] } });
+    const r = await reviewMove(eng, before, 'a7a8q');
+    expect(r.moveSan.startsWith('a8=D')).toBe(true);
+  });
+
+  test('varianta se ořízne na 10 půltahů', async () => {
+    const pv = ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1b5', 'a7a6', 'b5a4', 'g8f6', 'e1g1', 'f8e7', 'f1e1', 'b7b5', 'a4b3', 'd7d6'];
+    const eng = fakeEngine({ [START]: { bestMove: 'e2e4', score: { cp: 30 }, pv } });
+    const r = await reviewMove(eng, START, 'e2e4');
+    expect(r.bestLineUci).toHaveLength(10);
+  });
+});
+
+test('dobrý tah zmíní i nejpřesnější tah', async () => {
+  const after = fenAfter(START, 'd2d4');
+  const eng = fakeEngine({
+    [START]: { bestMove: 'e2e4', score: { cp: 30 }, pv: ['e2e4'] },
+    [after]: { bestMove: 'd7d5', score: { cp: 25 }, pv: ['d7d5'] },
+  });
+  const r = await reviewMove(eng, START, 'd2d4');
+  expect(r.grade).toBe('dobry');
+  expect(r.sentence).toContain('Nejpřesnější bylo e4');
+});

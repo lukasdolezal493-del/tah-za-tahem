@@ -1,0 +1,33 @@
+import { describe, expect, test } from 'vitest';
+import { renderPanel } from '../src/ui/panel.js';
+
+const base = { review: null, loading: false, engineError: false, opening: null };
+const hruba = {
+  status: 'ok', moveSan: 'Dg4', grade: 'hruba', label: 'Hrubá chyba', scoreAfter: '−8,0',
+  bestMoveSan: 'Jf3', bestMoveUci: 'g1f3', bestLine: '2. Jf3 Jc6 3. Sb5 a6', bestLineUci: ['g1f3', 'b8c6', 'f1b5', 'a7a6'],
+  sentence: 'Hrubá chyba: tímto tahem přicházíš o výhodu (hodnocení −8,0). Lepší bylo Jf3 — pokračování: 2. Jf3 Jc6 3. Sb5 a6.',
+};
+
+describe('renderPanel', () => {
+  test('počítá', () => expect(renderPanel({ ...base, loading: true })).toContain('Počítám'));
+  test('engine selhal', () => expect(renderPanel({ ...base, engineError: true })).toContain('nepodařilo načíst'));
+  test('hrubá chyba ukáže známku, variantu a tlačítko', () => {
+    const html = renderPanel({ ...base, review: hruba });
+    expect(html).toContain('Hrubá chyba');
+    expect(html).toContain('2. Jf3 Jc6 3. Sb5 a6');
+    expect(html).toContain('data-action="show-line"');
+    expect(html).toContain('grade-hruba');
+  });
+  test('mat', () => {
+    const html = renderPanel({ ...base, review: { status: 'mat', moveSan: 'Dxf7#', bestMoveSan: null, bestLine: '', bestLineUci: [], sentence: 'Mat! Partie skončila.' } });
+    expect(html).toContain('Mat!');
+    expect(html).not.toContain('data-action="show-line"');
+  });
+  test('název zahájení', () => {
+    expect(renderPanel({ ...base, opening: { eco: 'C44', nameCz: 'Skotská hra' } })).toContain('Skotská hra');
+  });
+  test('prázdný stav vyzve k tahu', () => expect(renderPanel(base)).toContain('Zahraj tah'));
+  test('escapuje HTML', () => {
+    expect(renderPanel({ ...base, opening: { eco: 'X', nameCz: '<b>x</b>' } })).not.toContain('<b>x</b>');
+  });
+});

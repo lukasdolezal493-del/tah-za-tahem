@@ -1,0 +1,198 @@
+import { Chess } from 'chess.js';
+import { Engine, createStockfishWorker } from '../engine/engine.js';
+import { reviewMove } from '../analysis/review.js';
+import { findOpening } from '../openings/lookup.js';
+import { toCzechSan, formatLine } from '../chess/notation.js';
+import { renderPanel } from './panel.js';
+import { createBoard } from './board.js';
+
+const START = new Chess().fen();
+
+const LAYOUT = `
+  <header class="top"><h1>Tah za tahem</h1><p class="sub">Táhni za obě barvy, já ti řeknu, jak to bylo.</p></header>
+  <main class="layout">
+    <section class="board-wrap">
+      <div id="board" class="board"></div>
+      <div class="controls">
+        <button type="button" class="btn" data-action="back">◀ Zpět</button>
+        <button type="button" class="btn" data-action="forward">Vpřed ▶</button>
+        <button type="button" class="btn" data-action="flip">Otočit</button>
+        <button type="button" class="btn" data-action="new">Nová partie</button>
+        <button type="button" class="btn" data-action="fen">Vložit pozici</button>
+      </div>
+      <p id="moves" class="moves"></p>
+    </section>
+    <section class="side">
+      <div id="line" class="line" hidden></div>
+      <div id="panel" class="panel"></div>
+    </section>
+  </main>`;
+
+export function startApp(root) {
+  root.innerHTML = LAYOUT;
+  const $ = (id) => root.querySelector('#' + id);
+  const state = { fens: [START], moves: [], idx: 0, line: null, engineError: false, db: null };
+
+  let engine;
+  let engineReady = Promise.reject(new Error('engine'));
+  engineReady.catch(() => {});
+  try {
+    engine = new Engine(createStockfishWorker);
+    engineReady = engine.ready();
+    engineReady.catch(() => { state.engineError = true; render(); });
+  } catch {
+    state.engineError = true;
+  }
+
+  fetch(import.meta.env.BASE_URL + 'openings.json')
+    .then((r) => r.json())
+    .then((db) => { state.db = db; render(); })
+    .catch(() => {});
+
+  const board = createBoard($('board'), {
+    getFen: () => state.fens[state.idx],
+    canMove: () => !state.line,
+    onMove: playMove,
+  });
+
+  function playMove(uci) {
+    const fen = state.fens[state.idx];
+    const chess = new Chess(fen);
+    let move;
+    try {
+      move = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+    } catch {
+      board.setPosition(fen, false);
+      return;
+    }
+    state.fens = state.fens.slice(0, state.idx + 1).concat(chess.fen());
+    state.moves = state.moves.slice(0, state.idx).concat({ uci, san: toCzechSan(move.san), review: null, loading: false });
+    state.idx++;
+    board.setPosition(chess.fen(), false);
+    board.clearArrows();
+    analyse(state.idx);
+    render();
+  }
+
+  async function analyse(i) {
+    const entry = state.moves[i - 1];
+    if (!entry || entry.review || entry.loading || state.engineError) return;
+    entry.loading = true;
+    try {
+      await engineReady;
+      entry.review = await reviewMove(engine, state.fens[i - 1], entry.uci);
+    } catch (e) {
+      if (e.message !== 'zruseno') entry.error = true;
+    } finally {
+      entry.loading = false;
+      render();
+    }
+    // rozbor zrušil novější tah, ale tenhle tah je zrovna na obrazovce → rozebrat znovu
+    if (!entry.review && !entry.error && state.moves[state.idx - 1] === entry) analyse(state.idx);
+  }
+
+  function goTo(idx) {
+    state.idx = Math.max(0, Math.min(idx, state.fens.length - 1));
+    state.line = null;
+    board.setPosition(state.fens[state.idx]);
+    board.clearArrows();
+    analyse(state.idx);
+    render();
+  }
+
+  function showLine() {
+    const entry = state.moves[state.idx - 1];
+    const ucis = entry?.review?.bestLineUci;
+    if (!ucis?.length) return;
+    const fens = [state.fens[state.idx - 1]];
+    const c = new Chess(fens[0]);
+    const sans = [];
+    for (const u of ucis) {
+      try {
+        const m = c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+        sans.push(toCzechSan(m.san));
+        fens.push(c.fen());
+      } catch {
+        break;
+      }
+    }
+    state.line = { fens, ucis: ucis.slice(0, sans.length), sans, i: 0 };
+    lineStep(0);
+  }
+
+  function lineStep(i) {
+    const L = state.line;
+    L.i = Math.max(0, Math.min(i, L.sans.length));
+    board.setPosition(L.fens[L.i]);
+    if (L.i < L.sans.length) board.showArrow(L.ucis[L.i], L.i === 0 ? 'success' : 'info');
+    else board.clearArrows();
+    render();
+  }
+
+  function render() {
+    const entry = state.moves[state.idx - 1];
+    const opening = state.db ? findOpening(state.db, state.fens.slice(0, state.idx + 1)) : null;
+    if (entry?.error) {
+      $('panel').innerHTML = '<p class="error">Tenhle tah se nepodařilo rozebrat.</p>';
+    } else {
+      const loading = !!entry && !entry.review && !state.engineError;
+      $('panel').innerHTML = renderPanel({ review: entry?.review ?? null, loading, engineError: state.engineError, opening });
+    }
+
+    const sans = state.moves.map((m) => m.san);
+    const played = formatLine(state.fens[0], sans.slice(0, state.idx));
+    $('moves').textContent = played + (state.idx < sans.length ? ' …' : '');
+
+    const lineEl = $('line');
+    if (!state.line) {
+      lineEl.hidden = true;
+      lineEl.innerHTML = '';
+      return;
+    }
+    const L = state.line;
+    const shown = formatLine(L.fens[0], L.sans.slice(0, L.i));
+    const next = L.i < L.sans.length ? `Další tah (šipka): <strong>${L.sans[L.i]}</strong>` : 'Konec ukázky.';
+    lineEl.hidden = false;
+    lineEl.innerHTML = `
+      <div class="line-title">Ukázka lepšího pokračování</div>
+      <p class="line-moves">${shown || '(pozice před tvým tahem)'}</p>
+      <p>${next}</p>
+      <div class="controls">
+        <button type="button" class="btn" data-action="line-prev">◀</button>
+        <button type="button" class="btn btn-primary" data-action="line-next">▶</button>
+        <button type="button" class="btn" data-action="line-exit">Zpět do partie</button>
+      </div>`;
+  }
+
+  function loadFen() {
+    const fen = window.prompt('Vlož pozici (FEN):');
+    if (!fen) return;
+    try {
+      const c = new Chess(fen.trim());
+      state.fens = [c.fen()];
+      state.moves = [];
+      goTo(0);
+    } catch {
+      window.alert('Tahle pozice není platná. Zkontroluj zápis FEN.');
+    }
+  }
+
+  const actions = {
+    back: () => goTo(state.idx - 1),
+    forward: () => goTo(state.idx + 1),
+    flip: () => board.flip(),
+    new: () => { state.fens = [START]; state.moves = []; goTo(0); },
+    fen: loadFen,
+    'show-line': showLine,
+    'line-next': () => lineStep(state.line.i + 1),
+    'line-prev': () => lineStep(state.line.i - 1),
+    'line-exit': () => goTo(state.idx),
+  };
+
+  root.addEventListener('click', (e) => {
+    const action = e.target.closest('[data-action]')?.dataset.action;
+    if (action && actions[action]) actions[action]();
+  });
+
+  render();
+}

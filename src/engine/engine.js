@@ -1,0 +1,112 @@
+import { parseInfo, parseBestMove } from './uci.js';
+
+/** Vytvoří Web Worker se Stockfishem (soubory v public/engine). */
+export function createStockfishWorker() {
+  return new Worker(import.meta.env.BASE_URL + 'engine/stockfish.js');
+}
+
+/** Obal nad Stockfishem: ready() a analyse(fen) vracející skóre z pohledu bílého. */
+export class Engine {
+  constructor(createWorker) {
+    this.worker = createWorker();
+    this.listeners = new Set();
+    this.current = null;
+    this.stale = 0;
+    this.worker.onmessage = (e) => {
+      const line = typeof e.data === 'string' ? e.data : String(e.data);
+      for (const l of [...this.listeners]) l(line);
+      this.#onLine(line);
+    };
+    this.worker.onerror = (err) => {
+      this.failed = err;
+      for (const l of [...this.listeners]) l('__error__');
+      this.#finish(new Error('Engine selhal'));
+    };
+  }
+
+  #waitFor(cmd, expected, timeoutMs) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.listeners.delete(fn);
+        reject(new Error('Engine neodpověděl'));
+      }, timeoutMs);
+      const fn = (line) => {
+        if (line === '__error__') {
+          clearTimeout(timer);
+          this.listeners.delete(fn);
+          reject(new Error('Engine se nepodařilo načíst'));
+        } else if (line.startsWith(expected)) {
+          clearTimeout(timer);
+          this.listeners.delete(fn);
+          resolve();
+        }
+      };
+      this.listeners.add(fn);
+      this.worker.postMessage(cmd);
+    });
+  }
+
+  async ready(timeoutMs = 15000) {
+    if (!this.readyPromise) {
+      this.readyPromise = (async () => {
+        await this.#waitFor('uci', 'uciok', timeoutMs);
+        await this.#waitFor('isready', 'readyok', timeoutMs);
+      })();
+      this.readyPromise.catch(() => { this.readyPromise = null; });
+    }
+    return this.readyPromise;
+  }
+
+  analyse(fen, { depth = 14, movetimeMs = 1500, timeoutMs = movetimeMs + 5000 } = {}) {
+    if (this.failed) return Promise.reject(new Error('Engine selhal'));
+    if (this.current) {
+      this.#finish(new Error('zruseno'));
+      this.stale++;
+      this.worker.postMessage('stop');
+    }
+    const whiteToMove = fen.split(' ')[1] === 'w';
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        if (this.current?.timer !== timer) return;
+        this.#finish(new Error('Rozbor vypršel'));
+        this.stale++;
+        this.worker.postMessage('stop');
+      }, timeoutMs);
+      this.current = { resolve, reject, whiteToMove, info: null, timer };
+      this.worker.postMessage('position fen ' + fen);
+      this.worker.postMessage(`go depth ${depth} movetime ${movetimeMs}`);
+    });
+  }
+
+  #onLine(line) {
+    const best = parseBestMove(line);
+    if (best !== undefined) {
+      if (this.stale > 0) { this.stale--; return; }
+      const cur = this.current;
+      if (!cur) return;
+      clearTimeout(cur.timer);
+      this.current = null;
+      const raw = cur.info?.score ?? { cp: 0 };
+      const flip = (v) => (cur.whiteToMove ? v : -v);
+      const score = raw.mate !== undefined ? { mate: flip(raw.mate) } : { cp: flip(raw.cp) };
+      cur.resolve({ bestMove: best, score, pv: cur.info?.pv ?? [] });
+      return;
+    }
+    if (this.stale > 0 || !this.current) return;
+    const info = parseInfo(line);
+    if (info && info.multipv === 1) this.current.info = info;
+  }
+
+  /** Ukončí běžící rozbor chybou. */
+  #finish(err) {
+    const cur = this.current;
+    if (!cur) return;
+    clearTimeout(cur.timer);
+    this.current = null;
+    cur.reject(err);
+  }
+
+  terminate() {
+    this.worker.terminate();
+  }
+}

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+aktualni-stav.md
+public/engine/
+.superpowers/
+public/cm/
+docs/

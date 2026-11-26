@@ -1,0 +1,47 @@
+import { Chess } from 'chess.js';
+import { gradeMove, formatScore } from '../engine/grade.js';
+import { toCzechSan, uciLineToCzechSan, formatLine } from '../chess/notation.js';
+
+const MAX_PLIES = 10;
+
+/**
+ * Rozbor jednoho tahu.
+ * @returns {Promise<{status:'ok'|'mat'|'pat', moveSan:string, grade?:string, label?:string,
+ *   scoreAfter?:string, bestMoveSan:string|null, bestMoveUci:string|null, bestLine:string,
+ *   bestLineUci:string[], sentence:string}>}
+ */
+export async function reviewMove(engine, fenBefore, moveUci) {
+  const chess = new Chess(fenBefore);
+  const mover = chess.turn();
+  const move = chess.move({ from: moveUci.slice(0, 2), to: moveUci.slice(2, 4), promotion: moveUci[4] });
+  const moveSan = toCzechSan(move.san);
+  const fenAfter = chess.fen();
+
+  if (chess.isCheckmate()) {
+    return { status: 'mat', moveSan, bestMoveSan: null, bestMoveUci: null, bestLine: '', bestLineUci: [], sentence: 'Mat! Partie skončila.' };
+  }
+  if (chess.isStalemate()) {
+    return {
+      status: 'pat', moveSan, bestMoveSan: null, bestMoveUci: null, bestLine: '', bestLineUci: [],
+      sentence: 'Pat — remíza. Soupeř nemá žádný tah, ale není v šachu.',
+    };
+  }
+
+  const before = await engine.analyse(fenBefore);
+  const isBest = moveUci === before.bestMove;
+  const after = isBest ? { score: before.score } : await engine.analyse(fenAfter);
+
+  const { grade, label } = gradeMove({ before: before.score, after: after.score, mover, isBest });
+  const bestLineUci = before.pv.slice(0, MAX_PLIES);
+  const bestLineSan = uciLineToCzechSan(fenBefore, bestLineUci);
+  const bestLine = formatLine(fenBefore, bestLineSan);
+  const bestMoveSan = before.bestMove ? uciLineToCzechSan(fenBefore, [before.bestMove])[0] ?? null : null;
+  const scoreAfter = formatScore(after.score);
+
+  let sentence;
+  if (grade === 'vyborny') sentence = 'Dobře. Tohle je nejlepší tah.';
+  else if (grade === 'dobry') sentence = `Dobře. Tohle je jeden z dobrých tahů. Nejpřesnější bylo ${bestMoveSan}.`;
+  else sentence = `${label}: tímto tahem si zhoršuješ pozici (hodnocení ${scoreAfter}). Lepší bylo ${bestMoveSan} — pokračování: ${bestLine}.`;
+
+  return { status: 'ok', moveSan, grade, label, scoreAfter, bestMoveSan, bestMoveUci: before.bestMove, bestLine, bestLineUci, sentence };
+}
