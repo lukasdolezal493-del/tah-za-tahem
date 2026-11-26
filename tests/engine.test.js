@@ -126,3 +126,22 @@ describe('Engine — zbloudilé řádky a start', () => {
     vi.useRealTimers();
   });
 });
+
+describe('Engine — paměť rozborů', () => {
+  test('stejná pozice podruhé vrátí stejný výsledek bez nového výpočtu', async () => {
+    let calls = 0;
+    const w = fakeWorker({
+      respond: (_, send) => {
+        calls++;
+        send(`info depth 10 score cp ${calls * 10} pv ${calls === 1 ? 'e7e5' : 'c7c5'}`);
+        send(`bestmove ${calls === 1 ? 'e7e5' : 'c7c5'}`);
+      },
+    });
+    const e = new Engine(() => w);
+    await e.ready();
+    const a = await e.analyse(BLACK_TO_MOVE);
+    const b = await e.analyse(BLACK_TO_MOVE);
+    expect(b).toEqual(a);
+    expect(calls).toBe(1);
+  });
+});

@@ -12,6 +12,7 @@ export class Engine {
     this.listeners = new Set();
     this.current = null;
     this.stale = 0;
+    this.cache = new Map();
     this.worker.onmessage = (e) => {
       const line = typeof e.data === 'string' ? e.data : String(e.data);
       for (const l of [...this.listeners]) l(line);
@@ -59,6 +60,7 @@ export class Engine {
 
   analyse(fen, { depth = 14, movetimeMs = 1500, timeoutMs = movetimeMs + 5000 } = {}) {
     if (this.failed) return Promise.reject(new Error('Engine selhal'));
+    if (this.cache.has(fen)) return Promise.resolve(this.cache.get(fen));
     if (this.current) {
       this.#finish(new Error('zruseno'));
       this.stale++;
@@ -72,7 +74,7 @@ export class Engine {
         this.stale++;
         this.worker.postMessage('stop');
       }, timeoutMs);
-      this.current = { resolve, reject, whiteToMove, info: null, timer };
+      this.current = { resolve, reject, whiteToMove, info: null, timer, fen };
       this.worker.postMessage('position fen ' + fen);
       this.worker.postMessage(`go depth ${depth} movetime ${movetimeMs}`);
     });
@@ -89,7 +91,9 @@ export class Engine {
       const raw = cur.info?.score ?? { cp: 0 };
       const flip = (v) => (cur.whiteToMove ? v : -v);
       const score = raw.mate !== undefined ? { mate: flip(raw.mate) } : { cp: flip(raw.cp) };
-      cur.resolve({ bestMove: best, score, pv: cur.info?.pv ?? [] });
+      const result = { bestMove: best, score, pv: cur.info?.pv ?? [] };
+      this.cache.set(cur.fen, result);
+      cur.resolve(result);
       return;
     }
     if (this.stale > 0 || !this.current) return;

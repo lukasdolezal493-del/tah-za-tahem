@@ -120,16 +120,16 @@ describe('co přináší lepší tah', () => {
   });
   test('zisk dámy', () => {
     const r = explainMove({ ...base, fenBefore: fenOf('e4', 'd5', 'Qg4'), moveUci: 'a7a6', bestLineUci: ['c8g4'], bestScore: { cp: -900 } });
-    expect(r.better).toContain('Lepší bylo Sxg4 — získáš dámu');
+    expect(r.better).toContain('Lepší bylo Sxg4 (střelec bere na g4) — získáš dámu');
   });
   test('vidlička', () => {
     const r = explainMove({ ...base, fenBefore: '4k3/2q3r1/8/8/3N4/8/7P/4K3 w - - 0 1', moveUci: 'h2h3', bestLineUci: ['d4e6', 'g7g6', 'e6c7'], bestScore: { cp: 500 } });
-    expect(r.better).toContain('Lepší bylo Je6 — jezdec napadne najednou dámu a věž');
+    expect(r.better).toContain('Lepší bylo Je6 (jezdec na e6) — jezdec napadne najednou dámu a věž');
     expect(r.terms).toContain('vidlicka');
   });
   test('obecně + pokračování', () => {
     const r = explainMove({ ...base, fenBefore: fenOf('e4', 'e5', 'Nf3', 'Nc6'), moveUci: 'd2d3', bestLineUci: ['f1b5', 'a7a6'] });
-    expect(r.better).toBe('Lepší bylo Sb5 — drží pozici lépe. Pokračování: 3. Sb5 a6.');
+    expect(r.better).toBe('Lepší bylo Sb5 (střelec na b5) — drží pozici lépe. Pokračování: 3. Sb5 a6.');
   });
   test('u výborného tahu žádné „lepší"', () => {
     const r = explainMove({ ...base, fenBefore: START, moveUci: 'e2e4', bestLineUci: ['e2e4'], grade: 'vyborny' });
@@ -148,7 +148,7 @@ describe('opravy po kontrole', () => {
   });
   test('lepší tah vidlička jen když ve variantě získáš materiál', () => {
     const r = explainMove({ ...base, fenBefore: '4k3/2q3r1/8/8/3N4/8/7P/4K3 w - - 0 1', moveUci: 'h2h3', bestLineUci: ['d4e6', 'c7c5', 'e6g7'], bestScore: { cp: 500 } });
-    expect(r.better).toContain('Lepší bylo Je6 — jezdec napadne najednou dámu a věž');
+    expect(r.better).toContain('Lepší bylo Je6 (jezdec na e6) — jezdec napadne najednou dámu a věž');
   });
   test('stejná figura podruhé se nehlásí, když jsou ostatní vyvinuté', () => {
     const fen = 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 0 5';
@@ -183,4 +183,9 @@ describe('opravy po kontrole', () => {
     expect(r.better).not.toContain('získáš dámu');
     expect(r.better).toContain('získáš materiál');
   });
+});
+
+test('lepší tah je popsaný i slovy', () => {
+  const r = explainMove({ ...base, fenBefore: fenOf('e4', 'e5', 'Nf3', 'Nc6'), moveUci: 'd2d3', bestLineUci: ['f1b5', 'a7a6'] });
+  expect(r.better).toContain('Lepší bylo Sb5 (střelec na b5)');
 });

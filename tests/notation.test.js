@@ -40,3 +40,20 @@ describe('formatLine', () => {
     expect(formatLine(AFTER_E4, ['e5', 'Jf3'])).toBe('1… e5 2. Jf3');
   });
 });
+
+import { describeSan } from '../src/chess/notation.js';
+
+describe('describeSan — tah slovy', () => {
+  test.each([
+    ['Je7', 'jezdec na e7'],
+    ['exd5', 'pěšec bere na d5'],
+    ['Sxg4', 'střelec bere na g4'],
+    ['Vae1', 'věž na e1'],
+    ['Dh4#', 'dáma na h4 (mat)'],
+    ['Kf1', 'král na f1'],
+    ['e4', 'pěšec na e4'],
+    ['O-O', 'malá rošáda'],
+    ['O-O-O+', 'velká rošáda (šach)'],
+    ['a8=D+', 'pěšec na a8, proměna v dámu (šach)'],
+  ])('%s → %s', (san, txt) => expect(describeSan(san)).toBe(txt));
+});

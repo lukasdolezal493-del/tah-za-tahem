@@ -1,5 +1,9 @@
 /** Slovníček šachových pojmů, laicky. */
 export const GLOSSARY = {
+  zapis: {
+    term: 'Zápis tahů',
+    text: 'Velké písmeno je figura: K král, D dáma, V věž, S střelec, J jezdec; bez písmene je to pěšec. Za ním je pole, kam táhne — sloupec a–h a řada 1–8 (najdeš je na okraji šachovnice). Takže Je7 = jezdec táhne na e7. „x“ znamená braní (Sxg4 = střelec bere na g4), „+“ šach, „#“ mat, O-O malá rošáda.',
+  },
   nekryta: {
     term: 'Nekrytá figura',
     text: 'Figura, kterou soupeř napadá a žádná tvoje figura ji nebrání. Soupeř ji vezme zadarmo.',

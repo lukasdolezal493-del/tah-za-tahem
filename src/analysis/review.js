@@ -1,10 +1,12 @@
 import { Chess } from 'chess.js';
 import { gradeMove, formatScore } from '../engine/grade.js';
-import { toCzechSan, uciLineToCzechSan, formatLine } from '../chess/notation.js';
+import { toCzechSan, uciLineToCzechSan, formatLine, describeSan } from '../chess/notation.js';
 import { explainMove } from './explain.js';
 import { GLOSSARY } from './glossary.js';
 
 const MAX_PLIES = 10;
+/** Pokles šance menší než tohle (v procentních bodech) = tahy jsou prakticky rovnocenné. */
+const EQUAL_DROP = 2;
 
 /** Po nejlepším tahu je vynucený mat o tah blíž. */
 function mateCloser(score, mover) {
@@ -41,20 +43,25 @@ export async function reviewMove(engine, fenBefore, moveUci, { history = [] } = 
   const isBest = moveUci === before.bestMove;
   const after = isBest ? { score: mateCloser(before.score, mover), pv: before.pv.slice(1) } : await engine.analyse(fenAfter);
 
-  const { grade, label } = gradeMove({ before: before.score, after: after.score, mover, isBest });
+  const graded = gradeMove({ before: before.score, after: after.score, mover, isBest });
+  const equal = !isBest && graded.drop < EQUAL_DROP;
+  const grade = equal ? 'vyborny' : graded.grade;
+  const label = equal ? 'Výborný tah' : graded.label;
   const bestLineUci = before.pv.slice(0, MAX_PLIES);
   const bestLineSan = uciLineToCzechSan(fenBefore, bestLineUci);
   const bestLine = formatLine(fenBefore, bestLineSan);
   const bestMoveSan = before.bestMove ? uciLineToCzechSan(fenBefore, [before.bestMove])[0] ?? null : null;
   const scoreAfter = formatScore(after.score);
 
+  const bestWords = bestMoveSan ? `${bestMoveSan} (${describeSan(bestMoveSan)})` : '';
   let sentence;
-  if (grade === 'vyborny') sentence = 'Dobře. Tohle je nejlepší tah.';
-  else if (grade === 'dobry') sentence = `Dobře. Tohle je jeden z dobrých tahů. Nejpřesnější bylo ${bestMoveSan}.`;
+  if (equal) sentence = `Výborně. Stejně dobrý je i ${bestWords}.`;
+  else if (grade === 'vyborny') sentence = 'Dobře. Tohle je nejlepší tah.';
+  else if (grade === 'dobry') sentence = `Dobře. Tohle je jeden z dobrých tahů. Nejpřesnější bylo ${bestWords}.`;
   else sentence = `${label}.`;
 
-  const ex = explainMove({ fenBefore, moveUci, afterPv: after.pv ?? [], afterScore: after.score, bestLineUci, bestScore: before.score, grade, history });
-  const terms = ex.terms.map((k) => GLOSSARY[k]).filter(Boolean);
+  const ex = equal ? { reasons: [], better: null, terms: [] } : explainMove({ fenBefore, moveUci, afterPv: after.pv ?? [], afterScore: after.score, bestLineUci, bestScore: before.score, grade, history });
+  const terms = [...ex.terms, 'zapis'].map((k) => GLOSSARY[k]).filter(Boolean);
 
   return {
     status: 'ok', moveSan, grade, label, scoreAfter, bestMoveSan, bestMoveUci: before.bestMove, bestLine, bestLineUci, sentence,

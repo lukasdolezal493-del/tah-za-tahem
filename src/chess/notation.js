@@ -42,3 +42,21 @@ export function formatLine(fen, sanMoves) {
   });
   return out.join(' ');
 }
+
+const PIECE_WORD = { K: 'král', D: 'dáma', V: 'věž', S: 'střelec', J: 'jezdec' };
+const PROMO_WORD = { D: 'dámu', V: 'věž', S: 'střelce', J: 'jezdce' };
+
+/** Česká notace slovy: „Je7“ → „jezdec na e7“, „exd5“ → „pěšec bere na d5“. */
+export function describeSan(san) {
+  let suffix = '';
+  if (san.endsWith('#')) suffix = ' (mat)';
+  else if (san.endsWith('+')) suffix = ' (šach)';
+  const core = san.replace(/[+#]$/, '');
+  if (core === 'O-O') return 'malá rošáda' + suffix;
+  if (core === 'O-O-O') return 'velká rošáda' + suffix;
+  const piece = PIECE_WORD[core[0]] ?? 'pěšec';
+  const promo = core.match(/=([DVSJ])/);
+  const target = core.replace(/=[DVSJ]/, '').match(/([a-h][1-8])$/)[1];
+  const verb = core.includes('x') ? 'bere na' : 'na';
+  return `${piece} ${verb} ${target}${promo ? ', proměna v ' + PROMO_WORD[promo[1]] : ''}${suffix}`;
+}

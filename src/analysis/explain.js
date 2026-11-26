@@ -1,6 +1,6 @@
 import { Chess } from 'chess.js';
 import { VALUE, PIECE_NAME, PIECE_NAME_1, materialSwing, hangingPieces, forkAfter, pinsAgainst } from './detect.js';
-import { uciLineToCzechSan, formatLine } from '../chess/notation.js';
+import { uciLineToCzechSan, formatLine, describeSan } from '../chess/notation.js';
 
 const FEMININE = { r: true, q: true };
 const MAX_REASONS = 3;
@@ -201,7 +201,7 @@ export function explainMove({ fenBefore, moveUci, afterPv = [], afterScore, best
       why = 'drží pozici lépe';
     }
     const line = formatLine(fenBefore, uciLineToCzechSan(fenBefore, bestLineUci));
-    better = `Lepší bylo ${san} — ${why}.` + (bestLineUci.length > 1 ? ` Pokračování: ${line}.` : '');
+    better = `Lepší bylo ${san} (${describeSan(san)}) — ${why}.` + (bestLineUci.length > 1 ? ` Pokračování: ${line}.` : '');
   }
 
   return { reasons, better, terms: [...new Set(terms)] };

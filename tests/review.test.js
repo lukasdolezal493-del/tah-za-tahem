@@ -91,7 +91,7 @@ test('dobrý tah zmíní i nejpřesnější tah', async () => {
   const after = fenAfter(START, 'd2d4');
   const eng = fakeEngine({
     [START]: { bestMove: 'e2e4', score: { cp: 30 }, pv: ['e2e4'] },
-    [after]: { bestMove: 'd7d5', score: { cp: 25 }, pv: ['d7d5'] },
+    [after]: { bestMove: 'd7d5', score: { cp: -20 }, pv: ['d7d5'] },
   });
   const r = await reviewMove(eng, START, 'd2d4');
   expect(r.grade).toBe('dobry');
@@ -131,6 +131,37 @@ describe('vysvětlení v rozboru', () => {
     const r = await reviewMove(eng, START, 'e2e4');
     expect(r.reasons).toEqual([]);
     expect(r.better).toBeNull();
-    expect(r.terms).toEqual([]);
+    expect(r.terms.map((x) => x.term)).toEqual(['Zápis tahů']);
+  });
+});
+
+describe('rovnocenné tahy', () => {
+  test('tah skoro stejně dobrý jako nejlepší → výborný, „stejně dobrý je i"', async () => {
+    const after = fenAfter(START, 'd2d4');
+    const eng = fakeEngine({
+      [START]: { bestMove: 'e2e4', score: { cp: 30 }, pv: ['e2e4'] },
+      [after]: { bestMove: 'd7d5', score: { cp: 26 }, pv: ['d7d5'] },
+    });
+    const r = await reviewMove(eng, START, 'd2d4');
+    expect(r.grade).toBe('vyborny');
+    expect(r.sentence).toBe('Výborně. Stejně dobrý je i e4 (pěšec na e4).');
+    expect(r.better).toBeNull();
+  });
+
+  test('dobrý tah uvede lepší tah i slovy', async () => {
+    const after = fenAfter(START, 'd2d4');
+    const eng = fakeEngine({
+      [START]: { bestMove: 'e2e4', score: { cp: 30 }, pv: ['e2e4'] },
+      [after]: { bestMove: 'd7d5', score: { cp: -20 }, pv: ['d7d5'] },
+    });
+    const r = await reviewMove(eng, START, 'd2d4');
+    expect(r.grade).toBe('dobry');
+    expect(r.sentence).toContain('Nejpřesnější bylo e4 (pěšec na e4)');
+  });
+
+  test('v pojmech je vždy vysvětlení zápisu tahů', async () => {
+    const eng = fakeEngine({ [START]: { bestMove: 'e2e4', score: { cp: 30 }, pv: ['e2e4'] } });
+    const r = await reviewMove(eng, START, 'e2e4');
+    expect(r.terms.map((t) => t.term)).toContain('Zápis tahů');
   });
 });
