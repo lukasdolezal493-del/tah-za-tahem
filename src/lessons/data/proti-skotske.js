@@ -8,7 +8,7 @@ export default {
     "3… exd4 a 4… Sc5 — střelec napadá jezdce d4.",
     "Dámou na f6 přidáš druhý útok na d4.",
     "Pak Jge7 (ne Jf6, tam stojí dáma), rošáda a Sb6.",
-    "Nikdy nenech střelce c5 krytého jen jezdcem c6 — Jxc6 a Sxc5 by vyhrálo figuru."
+    "Pozor, když bílý zahraje Se3: tvůj střelec c5 nemá ochranu a před bílým střelcem ho zakrývá jen bílý jezdec d4. Kdybys hrál Jf6, po Jxc6 by bílý střelec vzal c5 — proto hraj Df6."
   ],
   "lines": [
     {

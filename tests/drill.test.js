@@ -81,3 +81,31 @@ describe('dril za černé', () => {
     expect(d.state.mistakes).toBe(0);
   });
 });
+
+describe('opravy po kontrole', () => {
+  test('tah z jiné linie stejné lekce není chyba', () => {
+    const main = { id: 'h', type: 'hlavni', name: 'H', moves: 'd4 d5 c4 e6 Nc3 Nf6 Bg5 Be7' };
+    const trap = { id: 'p', type: 'past', name: 'P', moves: 'd4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5' };
+    const l = lesson('b', [main, trap]);
+    const d = createDrill(l, trap);
+    for (let i = 0; i < 3; i++) { d.opponentMove(); d.tryMove(['d7d5', 'e7e6', 'g8f6'][i]); }
+    d.opponentMove(); // Sg5
+    const r = d.tryMove('f8e7'); // tah z hlavní linie
+    expect(r.ok).toBe(false);
+    expect(r.sibling).toBe(true);
+    expect(r.expectedSan).toBe('Jbd7');
+    expect(d.state.mistakes).toBe(0);
+    expect(d.state.nearMisses).toBe(0);
+    d.tryMove('b8d7');
+    expect(d.result()).toBe('ok');
+  });
+
+  test('odhalení správného tahu přidá i komentář „proč"', () => {
+    const line = { id: 'h', type: 'hlavni', name: 'H', moves: 'e4 e5 Nf3 Nc6 d4 exd4 Nxd4', comments: { 3: 'Jezdec útočí na e5.' } };
+    const d = createDrill(lesson('w', [line]), line);
+    d.tryMove('e2e4'); d.opponentMove();
+    d.tryMove('f1c4');
+    const r = d.tryMove('b1c3');
+    expect(r.why).toBe('Jezdec útočí na e5.');
+  });
+});

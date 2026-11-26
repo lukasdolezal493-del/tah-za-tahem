@@ -53,10 +53,10 @@ export default {
       "type": "past",
       "name": "Past: dáma bez ústupu",
       "moves": "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 Bf5 Ne5 Nbd7 Nc4",
-      "summary": "Jezdec d7 zablokuje dámě cestu zpět a Jc4 ji pronásleduje.",
+      "summary": "Černý nezahrál … c6, jeho dáma na a5 má málo bezpečných polí a tvůj jezdec ji pronásleduje.",
       "comments": {
         "11": "Jezdec skočí do středu a chystá Jc4 s útokem na dámu.",
-        "12": "Chyba — jezdec d7 zavřel dámě cestu zpět.",
+        "12": "Chyba — černý měl zahrát … c6. Bez něj má dáma na a5 málo bezpečných polí.",
         "13": "Jezdec napadá dámu a5 a ta má málo polí. Černý ztratí materiál."
       }
     }

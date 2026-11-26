@@ -47,7 +47,7 @@ export default {
       "moves": "e4 c5 c3 d5 exd5 Qxd5 d4 Nc6 Nf3 Bg4 Be2 cxd4 cxd4 e6 Nc3",
       "comments": {
         "10": "Střelec vazí tvého jezdce f3 k dámě.",
-        "11": "Střelec e2 vazbu zmírní — jezdec teď kryje jen dámu, ne krále.",
+        "11": "Střelec e2 se postaví mezi jezdce a dámu — vazba přestane bolet.",
         "15": "Jezdec napadá dámu s tempem."
       }
     },

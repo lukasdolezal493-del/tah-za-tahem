@@ -81,6 +81,17 @@ describe('renderDrillPanel', () => {
   test('tah soupeře s komentářem', () => {
     expect(renderDrillPanel({ ...base, feedback: { kind: 'opponent', san: 'Sc4', comment: 'Míří na f7.' } })).toContain('Soupeř zahrál Sc4 (střelec na c4). Míří na f7.');
   });
+  test('komentář k vlastnímu tahu zůstane i po tahu soupeře', () => {
+    const html = renderDrillPanel({ ...base, feedback: { kind: 'opponent', san: 'e5', prevComment: 'Útočíš na střed.' } });
+    expect(html).toContain('Útočíš na střed.');
+    expect(html).toContain('Soupeř zahrál e5');
+  });
+  test('chyba ukáže i proč', () => {
+    expect(renderDrillPanel({ ...base, feedback: { kind: 'wrong', playedSan: 'Sc4', expectedSan: 'Jf3', expectedWords: 'jezdec na f3', why: 'Jezdec útočí na e5.' } })).toContain('Proč: Jezdec útočí na e5.');
+  });
+  test('tah z jiné linie', () => {
+    expect(renderDrillPanel({ ...base, feedback: { kind: 'sibling', playedSan: 'Se7', expectedSan: 'Jbd7', expectedWords: 'jezdec na d7' } })).toContain('Dobrý tah z jiné linie této lekce. V téhle linii ale hrajeme Jbd7');
+  });
   test('komentář k tahu', () => {
     expect(renderDrillPanel({ ...base, feedback: { kind: 'ok', comment: 'Srdce <b>' } })).toContain('Srdce &lt;b&gt;');
   });

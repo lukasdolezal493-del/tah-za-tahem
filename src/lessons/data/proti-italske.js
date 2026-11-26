@@ -71,7 +71,7 @@ export default {
         "8": "Bereš jezdce.",
         "9": "Bílý pěšcem napadá střelce i jezdce (vidlička).",
         "10": "Šach! Střelec uteče se šachem.",
-        "12": "A bereš ještě střelce c4. Máš figuru navíc."
+        "12": "A bereš ještě střelce c4. Tvůj střelec b4 sice padne (cxb4), ale celkem máš figuru navíc."
       }
     }
   ]

@@ -7,9 +7,9 @@ export default {
   "plan": [
     "Po 4. Jxd4 stojí tvůj jezdec uprostřed. Hlídej ho — černý na něj útočí střelcem (Sc5) i dámou (Df6).",
     "Vyvíjej rychle: Se3, c3, Sc4 a rošáda. Dáma zůstává doma, dokud nejsou venku lehké figury.",
-    "Pěšec e4 je tvoje opora ve středu — kryj ho (Jc3, Sd3, Ve1).",
+    "Pěšec e4 je tvoje opora ve středu — kryj ho (Jd2, Sd3, Ve1).",
     "Proti 4… Jf6 vyměň jezdce Jxc6 a pošli pěšce na e5: vyženeš černého jezdce a získáš prostor.",
-    "Hlídej si nekrytého střelce černého na c5 — když ho kryje jen jezdec c6, Jxc6 a Sxc5 vyhraje figuru."
+    "Hlídej černého střelce na c5: nemá ochranu a mezi ním a tvým střelcem e3 stojí jen tvůj jezdec d4. Když jezdec vezme na c6, otevře střelci cestu a ten napadne c5."
   ],
   "lines": [
     {
@@ -60,10 +60,10 @@ export default {
       "type": "past",
       "name": "Past: nekrytý střelec c5",
       "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Nf6 Nxc6 bxc6 Bxc5",
-      "summary": "Nejčastější chyba černého ve skotské: střelec c5 je krytý jen jezdcem c6.",
+      "summary": "Nejčastější chyba černého ve skotské: střelec c5 nemá ochranu a před tvým střelcem e3 ho zakrývá jen tvůj jezdec d4.",
       "comments": {
-        "10": "Chyba! Černý přehlédl, že jeho střelce c5 kryje jen jezdec c6.",
-        "11": "Bereš jezdce c6 — teď střelce c5 nic nekryje.",
+        "10": "Chyba! Černý přehlédl, že jeho střelec c5 nemá ochranu. Od tvého střelce e3 ho dělí jen tvůj jezdec d4.",
+        "11": "Jezdec bere na c6 a zároveň uhne z cesty — tvůj střelec e3 teď napadá c5. Tomu se říká odtažený útok.",
         "13": "A bereš střelce. Máš figuru navíc."
       }
     },
@@ -76,7 +76,7 @@ export default {
       "comments": {
         "6": "Pasivní tah. Lepší bylo exd4.",
         "7": "Bereš pěšce.",
-        "9": "Výměna dam se šachem — černý musí brát králem.",
+        "9": "Výměna dam se šachem. Kdyby černý bral jezdcem (Jxd8), vezmeš pěšce e5 — proto bere králem.",
         "10": "Černý král už nemůže dělat rošádu. Výhoda je malá, ale trvalá."
       }
     }

@@ -17,14 +17,17 @@ export function renderDrillPanel({ lessonTitle, lineName, lineType, color, statu
     `<h2 class="lesson-title">${esc(lessonTitle)}</h2>`,
     `<p class="line-name">${esc(lineName)}</p>`];
   if (lineType === 'past') parts.push('<p class="trap-note">Pozor! Soupeř udělá chybu. Najdi, jak ji potrestat.</p>');
+  if (feedback?.prevComment) parts.push(`<p class="fb fb-ok">${esc(feedback.prevComment)}</p>`);
   if (feedback?.kind === 'ok') parts.push(`<p class="fb fb-ok">Správně!${feedback.comment ? ' ' + esc(feedback.comment) : ''}</p>`);
   else if (feedback?.kind === 'opponent') {
     parts.push(`<p class="fb fb-info">Soupeř zahrál ${esc(feedback.san)} (${esc(describeSan(feedback.san))}).${feedback.comment ? ' ' + esc(feedback.comment) : ''}</p>`);
   }
   else if (feedback?.kind === 'illegal') parts.push('<p class="fb fb-info">Tenhle tah není podle pravidel možný.</p>');
-  else if (feedback?.kind === 'wrong' || feedback?.kind === 'near') {
+  else if (feedback?.kind === 'sibling') {
+    parts.push(`<p class="fb fb-info">${esc(feedback.playedSan)} — Dobrý tah z jiné linie této lekce. V téhle linii ale hrajeme ${esc(feedback.expectedSan)} (${esc(feedback.expectedWords)}).${feedback.why ? ' Proč: ' + esc(feedback.why) : ''}</p>`);
+  } else if (feedback?.kind === 'wrong' || feedback?.kind === 'near') {
     const msg = feedback.expectedSan
-      ? `V lekci hrajeme ${esc(feedback.expectedSan)} (${esc(feedback.expectedWords)}).`
+      ? `V lekci hrajeme ${esc(feedback.expectedSan)} (${esc(feedback.expectedWords)}).${feedback.why ? ' Proč: ' + esc(feedback.why) : ''}`
       : 'V lekci se hraje jiný tah. Zkus to ještě jednou.';
     parts.push(`<p class="fb fb-wrong">${feedback.playedSan ? esc(feedback.playedSan) + ' — ' : ''}${msg}</p>`);
   }
@@ -72,7 +75,8 @@ export function mountDrill(container, lesson) {
       if (mv) {
         board.setPosition(drill.state.fen);
         board.showArrow(mv.uci, 'info');
-        feedback = { kind: 'opponent', san: mv.san, comment: mv.comment };
+        const prevComment = feedback?.kind === 'ok' ? feedback.comment : undefined;
+        feedback = { kind: 'opponent', san: mv.san, comment: mv.comment, prevComment };
         finishIfDone();
       }
       render();
@@ -88,7 +92,7 @@ export function mountDrill(container, lesson) {
       finishIfDone();
       if (!drill.state.done) opponentTurn();
     } else {
-      feedback = r.illegal ? { kind: 'illegal' } : { kind: r.near ? 'near' : 'wrong', ...r };
+      feedback = r.illegal ? { kind: 'illegal' } : { kind: r.sibling ? 'sibling' : r.near ? 'near' : 'wrong', ...r };
       board.setPosition(drill.state.fen, false);
     }
     render();

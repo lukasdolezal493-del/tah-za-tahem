@@ -41,12 +41,12 @@ export default {
       "type": "past",
       "name": "Past: 6. Sd3? c4!",
       "moves": "d4 d5 Bf4 Nf6 e3 c5 c3 Nc6 Nf3 Qb6 Bd3 c4 Bc2 Qxb2",
-      "summary": "Bílý vyvede střelce na d3 a zapomene na b2. Pěšec c4 vyžene střelce a ty bereš b2.",
+      "summary": "Bílý vyvede střelce na d3 a dovolí … c4: střelec musí ustoupit a pěšec b2 zůstane bez ochrany.",
       "comments": {
         "10": "Dáma napadá b2.",
-        "11": "Chyba — bílý nechal b2 bez ochrany.",
+        "11": "Chyba — po … c4 bude střelec muset ustoupit a b2 zůstane bez ochrany.",
         "12": "Pěšec vyhání střelce.",
-        "14": "Bereš pěšce b2 a hrozíš Dxa1 nebo Dxc3+."
+        "14": "Bereš pěšce b2 a hrozíš vzít věž a1."
       }
     }
   ]

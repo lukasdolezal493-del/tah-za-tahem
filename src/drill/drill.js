@@ -8,9 +8,25 @@ const REVEAL_AFTER = 2;
  * Dril jedné linie lekce. Luky hraje barvu lekce, appka soupeře.
  * Stav: { ply (0 = před 1. tahem), fen, done, mistakes, nearMisses }.
  */
+/** Tahy, které lekce učí v dané pozici (napříč všemi liniemi): epd → Set(uci). */
+function learnerMovesByPosition(lesson) {
+  const map = new Map();
+  for (const l of lesson.lines) {
+    const p = parseLine(l.moves);
+    p.uci.forEach((u, i) => {
+      const epd = p.fens[i].split(' ').slice(0, 4).join(' ');
+      if (p.fens[i].split(' ')[1] !== lesson.color) return;
+      if (!map.has(epd)) map.set(epd, new Set());
+      map.get(epd).add(u);
+    });
+  }
+  return map;
+}
+
 export function createDrill(lesson, line) {
   const { san, uci, fens } = parseLine(line.moves);
   const learner = lesson.color;
+  const taught = learnerMovesByPosition(lesson);
   const state = { ply: 0, fen: fens[0], done: san.length === 0, mistakes: 0, nearMisses: 0 };
   let triesHere = 0;
 
@@ -49,6 +65,12 @@ export function createDrill(lesson, line) {
         mv = null;
       }
       if (!mv) return { ok: false, illegal: true };
+      const expectedCz = toCzechSan(san[i]);
+      const epd = state.fen.split(' ').slice(0, 4).join(' ');
+      if (taught.get(epd)?.has(moveUci)) {
+        // dobrý tah z jiné linie téže lekce — žádný trest, jen navedení
+        return { ok: false, sibling: true, playedSan: toCzechSan(mv.san), expectedSan: expectedCz, expectedWords: describeSan(expectedCz), why: commentFor(i + 1) };
+      }
       const near = (line.alternatives?.[i + 1] ?? []).includes(mv.san);
       if (near) state.nearMisses += 1;
       else state.mistakes += 1;
@@ -59,7 +81,7 @@ export function createDrill(lesson, line) {
         ok: false,
         near,
         playedSan: toCzechSan(mv.san),
-        ...(reveal ? { expectedSan: expected, expectedWords: describeSan(expected) } : {}),
+        ...(reveal ? { expectedSan: expected, expectedWords: describeSan(expected), why: commentFor(i + 1) } : {}),
       };
     },
     /** Výsledek pro opakování: ok / near / fail. */

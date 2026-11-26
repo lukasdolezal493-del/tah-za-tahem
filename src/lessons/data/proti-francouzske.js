@@ -6,7 +6,7 @@ export default {
   "intro": "Francouzská obrana (1… e6 a 2… d5) je pevná, ale černému zůstane zavřený střelec c8. Postupovou variantou 3. e5 zabereš prostor a černému zmenšíš místo.",
   "plan": [
     "Pěšec e5 je tvůj klín do černé pozice — drž ho pěšcem d4 a ten pěšcem c3.",
-    "Černý bude útočit na d4 (… c5, … Jc6, … Db6). Kryj ho: c3, Jf3, a3.",
+    "Černý bude útočit na d4 (… c5, … Jc6, … Db6). Kryj ho pěšcem c3 a jezdcem f3; a3 připraví b4 a zabere místo na dámském křídle.",
     "Černý střelec c8 je zavřený za vlastními pěšci — to je tvoje výhoda.",
     "Ty útočíš na královském křídle, černý na dámském."
   ],
@@ -23,7 +23,7 @@ export default {
         "10": "Dáma napadá b2 a tlačí na d4.",
         "11": "a3 připraví b4 a zabere pole b4.",
         "12": "Černý zavírá dámské křídlo.",
-        "13": "Jezdec kryje c4 a může jít přes f1 dál.",
+        "13": "Jezdec napadá pěšce c4 a hlídá pole b3.",
         "15": "Věž kryje b2 a připravuje b4."
       }
     },
@@ -34,7 +34,7 @@ export default {
       "moves": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Bd7 Be2 Nge7 O-O Ng6",
       "comments": {
         "11": "Klidný vývoj a rošáda.",
-        "14": "Jezdec útočí na e5. Kryješ ho dál vývojem (Ve1, Sd3 nebo g3)."
+        "14": "Jezdec útočí na e5. Ten je pořád krytý pěšcem d4 a jezdcem f3 — hlídej, aby tam oba zůstali."
       }
     },
     {

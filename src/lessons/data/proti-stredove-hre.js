@@ -20,7 +20,7 @@ export default {
         "4": "Bereš.",
         "6": "Jezdec napadá dámu — tempo.",
         "8": "Vyvíjíš a útočíš na e4.",
-        "10": "Vazba jezdce c3 — pěšce e4 pak nikdo nebrání.",
+        "10": "Vazba jezdce c3 — jezdec už pěšce e4 nebrání, kryje ho jen dáma.",
         "12": "Rošáda.",
         "14": "Věž tlačí na pěšce e4 a na bílou dámu za ním."
       }

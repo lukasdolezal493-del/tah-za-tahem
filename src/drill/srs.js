@@ -4,13 +4,26 @@ const KEY = 'tzt-srs-v1';
 const DAY = 86400000;
 const MAX_BOX = INTERVALS_DAYS.length - 1;
 
-const defaultStorage = () => (typeof localStorage !== 'undefined' ? localStorage : null);
+const defaultStorage = () => {
+  try {
+    return typeof localStorage !== 'undefined' ? localStorage : null;
+  } catch {
+    return null; // prohlížeč úložiště zakázal
+  }
+};
+const clampBox = (b) => (Number.isInteger(b) ? Math.min(MAX_BOX, Math.max(0, b)) : 0);
 
 /** Pokrok { 'lekce:linie': { box, due } }. Chybějící nebo poškozená data → {}. */
 export function loadProgress(storage = defaultStorage()) {
   try {
     const data = JSON.parse(storage?.getItem(KEY) ?? '{}');
-    return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
+    const out = {};
+    for (const [k, v] of Object.entries(data)) {
+      if (!v || typeof v !== 'object') continue;
+      out[k] = { box: clampBox(v.box), due: Number.isFinite(v.due) ? v.due : 0 };
+    }
+    return out;
   } catch {
     return {};
   }

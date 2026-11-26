@@ -61,3 +61,18 @@ test('lessonMastery', () => {
   expect(lessonMastery({ a: { box: 5, due: 0 }, b: { box: 0, due: 0 } }, ['a', 'b'])).toBe(50);
   expect(lessonMastery({}, [])).toBe(0);
 });
+
+describe('úložiště — odolnost', () => {
+  test('úložiště, které při čtení vyhodí chybu → {}', () => {
+    const bad = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } };
+    expect(loadProgress(bad)).toEqual({});
+    expect(() => saveProgress({}, bad)).not.toThrow();
+  });
+  test('nesmyslné hodnoty se opraví', () => {
+    const s = memStorage({ 'tzt-srs-v1': JSON.stringify({ a: { box: 'x', due: null }, b: { box: 9, due: 5 }, c: 7 }) });
+    const p = loadProgress(s);
+    expect(p.a).toEqual({ box: 0, due: 0 });
+    expect(p.b).toEqual({ box: 5, due: 5 });
+    expect(p.c).toBeUndefined();
+  });
+});

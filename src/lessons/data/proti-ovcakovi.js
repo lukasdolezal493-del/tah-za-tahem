@@ -7,7 +7,7 @@ export default {
   "plan": [
     "Nejdřív kryj e5: 2… Jc6.",
     "Po Sc4 hraj g6 — dáma musí ustoupit a mat na f7 už nehrozí.",
-    "Pak Jf6 a Sg7 — vyvíjíš s útokem na dámu.",
+    "Pak Jf6 (zablokuje dámě cestu na f7) a Sg7, potom rošáda.",
     "Nikdy nehraj Jf6 dřív, než zablokuješ útok na f7 — po Dxf7 je mat!"
   ],
   "lines": [
@@ -22,7 +22,7 @@ export default {
         "5": "Střelec + dáma míří na f7: hrozí Dxf7 mat!",
         "6": "g6 vyhání dámu a zavírá jí cestu k f7.",
         "7": "Dáma se vrací na f3 — zase míří na f7.",
-        "8": "Jezdec f6 kryje f7 a stojí dámě v cestě.",
+        "8": "Jezdec f6 stojí dámě v cestě — na f7 už nedosáhne.",
         "10": "Střelec na g7 a pak rošáda. Bílá dáma stojí zbytečně venku."
       }
     },
@@ -34,7 +34,7 @@ export default {
       "comments": {
         "5": "Stejný plán, jen v jiném pořadí.",
         "6": "Zase g6.",
-        "8": "A zase Jf6 — f7 je krytý."
+        "8": "A zase Jf6 — dáma f3 už na f7 nedosáhne."
       }
     },
     {

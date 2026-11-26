@@ -7,7 +7,7 @@ export default {
   "plan": [
     "2… exf4 — vezmi nabízeného pěšce.",
     "Po 3. Jf3 hraj d5! Rozbiješ bílý střed a uvolníš střelce.",
-    "Pak Jf6, Sd6 a rošáda — tvůj král bude v bezpečí dřív než bílý.",
+    "Pak Jf6, Sd6 a rošáda — vyvineš se rychle a bezpečně.",
     "Nedrž pěšce f4 za každou cenu, důležitější je vývoj."
   ],
   "lines": [
@@ -23,7 +23,7 @@ export default {
         "8": "Jezdec napadá pěšce d5.",
         "10": "Šach zakryješ pěšcem.",
         "12": "Ber jezdcem — vyvíjíš.",
-        "14": "Střelec kryje f4 a míří na bílého krále.",
+        "14": "Střelec kryje pěšce f4.",
         "16": "Rošáda — vývoj máš lepší."
       }
     },
@@ -58,7 +58,7 @@ export default {
       "comments": {
         "7": "Nepřesnost — jezdce na c3 vyženeš pěšcem.",
         "8": "Pěšec napadá jezdce.",
-        "10": "Vyvíjíš a máš pěšce navíc."
+        "10": "Vyvíjíš. Bílý jezdec musel uhnout a ty máš pohodlnou hru."
       }
     }
   ]
