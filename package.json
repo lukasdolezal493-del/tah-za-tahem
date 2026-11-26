@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "postinstall": "node scripts/copy-stockfish.mjs",
-    "openings": "node scripts/build-openings.mjs"
+    "openings": "node scripts/build-openings.mjs",
+    "verify-lessons": "node scripts/verify-lessons.mjs"
   },
   "keywords": [],
   "author": "",
