@@ -1,9 +1,84 @@
 export default {
-  id: 'skotska',
-  title: 'Skotská hra',
-  group: 'bile',
-  color: 'w',
-  intro: 'Vzor — doplní se v Task 3.',
-  plan: ['Vzor.'],
-  lines: [{ id: 'hlavni', type: 'hlavni', name: 'Hlavní', moves: 'e4 e5 Nf3 Nc6 d4 exd4 Nxd4' }],
+  "id": "skotska",
+  "title": "Skotská hra",
+  "group": "bile",
+  "color": "w",
+  "intro": "Skotská hra vznikne po 1. e4 e5 2. Jf3 Jc6 3. d4. Hned ve 3. tahu otevřeš střed: černý bere exd4 a ty bereš zpět jezdcem. Tvoje figury dostanou volné cesty a černý nemá čas na složité plány. Je to tvůj dnešní nápad s d4 — jen ve správném pořadí: nejdřív jezdec, pak pěšec.",
+  "plan": [
+    "Po 4. Jxd4 stojí tvůj jezdec uprostřed. Hlídej ho — černý na něj útočí střelcem (Sc5) i dámou (Df6).",
+    "Vyvíjej rychle: Se3, c3, Sc4 a rošáda. Dáma zůstává doma, dokud nejsou venku lehké figury.",
+    "Pěšec e4 je tvoje opora ve středu — kryj ho (Jc3, Sd3, Ve1).",
+    "Proti 4… Jf6 vyměň jezdce Jxc6 a pošli pěšce na e5: vyženeš černého jezdce a získáš prostor.",
+    "Hlídej si nekrytého střelce černého na c5 — když ho kryje jen jezdec c6, Jxc6 a Sxc5 vyhraje figuru."
+  ],
+  "lines": [
+    {
+      "id": "hlavni",
+      "type": "hlavni",
+      "name": "Hlavní linie: 4… Sc5",
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Qf6 c3 Nge7 Bc4 O-O O-O",
+      "comments": {
+        "5": "Tah d4 je srdce skotské: útočíš na pěšce e5 a otevíráš střed.",
+        "7": "Bereš zpět jezdcem. Stojí krásně uprostřed, ale černý na něj bude útočit.",
+        "8": "Černý napadá jezdce d4 střelcem.",
+        "9": "Kryješ jezdce a zároveň vyvíjíš střelce — dva úkoly jedním tahem.",
+        "10": "Dáma napadá jezdce podruhé. Teď na něj útočí dvě figury.",
+        "11": "Pěšec c3 kryje jezdce potřetí. Teď drží pevně.",
+        "13": "Střelec míří na f7 — nejslabší pole vedle černého krále.",
+        "15": "Rošáda: král v bezpečí, věž v akci. Dál vyvíjej jezdce b1 přes d2 a zvaž f4."
+      }
+    },
+    {
+      "id": "jf6",
+      "type": "odbocka",
+      "name": "Odbočka: 4… Jf6",
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5 Qe7 Qe2 Nd5 c4",
+      "comments": {
+        "8": "Černý útočí jezdcem na tvého pěšce e4.",
+        "9": "Vyměníš jezdce — černému se zdvojí pěšci na sloupci c.",
+        "11": "Pěšec vyhání jezdce f6 a ty získáváš prostor.",
+        "12": "Dáma napadá tvého pěšce e5.",
+        "13": "Kryješ ho dámou.",
+        "15": "Vyženeš jezdce ze středu. Pak b3, Sb2 a Jc3 — máš víc prostoru."
+      }
+    },
+    {
+      "id": "dh4",
+      "type": "odbocka",
+      "name": "Odbočka: 4… Dh4 (výpad dámou)",
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Qh4 Nc3 Bb4 Be2 Qxe4 Nb5",
+      "comments": {
+        "8": "Dáma napadá pěšce e4. Vypadá to nebezpečně, ale je to předčasný výpad.",
+        "9": "Kryješ e4 a vyvíjíš.",
+        "11": "Vyvíjíš střelce a chystáš rošádu. Pěšce e4 klidně obětuješ.",
+        "12": "Černý bere pěšce, ale jeho dáma je daleko od domova.",
+        "13": "Jezdec míří na c7 — hrozí vidlička na krále a věž. Za pěšce máš velký náskok ve vývoji."
+      }
+    },
+    {
+      "id": "past-jf6",
+      "type": "past",
+      "name": "Past: nekrytý střelec c5",
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Nf6 Nxc6 bxc6 Bxc5",
+      "summary": "Nejčastější chyba černého ve skotské: střelec c5 je krytý jen jezdcem c6.",
+      "comments": {
+        "10": "Chyba! Černý přehlédl, že jeho střelce c5 kryje jen jezdec c6.",
+        "11": "Bereš jezdce c6 — teď střelce c5 nic nekryje.",
+        "13": "A bereš střelce. Máš figuru navíc."
+      }
+    },
+    {
+      "id": "past-d6",
+      "type": "past",
+      "name": "Past: pasivní 3… d6",
+      "moves": "e4 e5 Nf3 Nc6 d4 d6 dxe5 dxe5 Qxd8+ Kxd8",
+      "summary": "Černý hraje pasivně, ty vyměníš dámy a černý přijde o rošádu.",
+      "comments": {
+        "6": "Pasivní tah. Lepší bylo exd4.",
+        "7": "Bereš pěšce.",
+        "9": "Výměna dam se šachem — černý musí brát králem.",
+        "10": "Černý král už nemůže dělat rošádu. Výhoda je malá, ale trvalá."
+      }
+    }
+  ]
 };
