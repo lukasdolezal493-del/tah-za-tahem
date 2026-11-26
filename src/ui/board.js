@@ -10,9 +10,10 @@ import { Chess } from 'chess.js';
  * Šachovnice, na které se táhne za stranu na tahu (tedy za obě barvy).
  * getFen() vrací aktuální pozici, onMove(uci) se zavolá po platném tahu.
  */
-export function createBoard(el, { getFen, onMove, canMove }) {
+export function createBoard(el, { getFen, onMove, canMove, orientation = 'w' }) {
   const board = new Chessboard(el, {
     position: getFen(),
+    orientation: orientation === 'b' ? COLOR.black : COLOR.white,
     assetsUrl: import.meta.env.BASE_URL + 'cm/',
     style: { pieces: { file: 'pieces/standard.svg' }, animationDuration: 200 },
     extensions: [{ class: Arrows }, { class: PromotionDialog }],

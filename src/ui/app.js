@@ -9,7 +9,7 @@ import { createBoard } from './board.js';
 const START = new Chess().fen();
 
 const LAYOUT = `
-  <header class="top"><h1>Tah za tahem</h1><p class="sub">Táhni za obě barvy, já ti řeknu, jak to bylo.</p></header>
+  <p class="view-hint">Táhni za obě barvy, já ti řeknu, jak to bylo.</p>
   <main class="layout">
     <section class="board-wrap">
       <div id="board" class="board"></div>
