@@ -46,3 +46,23 @@ test('tah zrušený novějším rozborem se po návratu na něj znovu rozebere',
   expect(root.querySelector('#panel').textContent).not.toContain('Počítám');
   expect(root.querySelector('#panel').textContent).toContain('e4');
 });
+
+test('chyba rozboru zmizí, když se tah později rozebere úspěšně', async () => {
+  const root = document.createElement('div');
+  startApp(root);
+  engineCtl.readyResolve();
+  boardHooks.onMove('e2e4');
+  await flush();
+  engineCtl.pending.find((p) => !p.done).reject(new Error('Engine selhal'));
+  engineCtl.pending.forEach((p) => { p.done = true; });
+  await flush();
+  expect(root.querySelector('#panel').textContent).toContain('nepodařilo rozebrat');
+  root.querySelector('[data-action="back"]').click();
+  root.querySelector('[data-action="forward"]').click();
+  for (let i = 0; i < 5; i++) {
+    for (const p of engineCtl.pending) if (!p.done) { p.done = true; p.resolve({ bestMove: 'e2e4', score: { cp: 20 }, pv: ['e2e4'] }); }
+    await flush();
+  }
+  expect(root.querySelector('#panel').textContent).not.toContain('nepodařilo rozebrat');
+  expect(root.querySelector('#panel').textContent).toContain('Výborný');
+});

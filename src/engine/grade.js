@@ -33,7 +33,7 @@ export function gradeMove({ before, after, mover, isBest }) {
 /** Hodnocení pro člověka: +0,8 / −1,5 / mat za 3. */
 export function formatScore(score) {
   if (score.mate !== undefined) {
-    return score.mate > 0 ? `mat za ${score.mate}` : `černý dá mat za ${-score.mate}`;
+    return score.mate > 0 ? `bílý dá mat za ${score.mate}` : `černý dá mat za ${-score.mate}`;
   }
   const v = Math.round(score.cp / 10) / 10;
   if (v === 0) return '0,0';

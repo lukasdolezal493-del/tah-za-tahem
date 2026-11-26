@@ -1,7 +1,7 @@
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** HTML panelu s rozborem (čistá funkce). */
-export function renderPanel({ review, loading, engineError, opening }) {
+export function renderPanel({ review, loading, engineError, opening, gameOver = null }) {
   const parts = [];
   if (opening) {
     parts.push(`<div class="opening"><span class="eco">${esc(opening.eco)}</span> ${esc(opening.nameCz)}</div>`);
@@ -24,6 +24,8 @@ export function renderPanel({ review, loading, engineError, opening }) {
         parts.push(`<button type="button" class="btn btn-primary" data-action="show-line">${label}</button>`);
       }
     }
+  } else if (gameOver) {
+    parts.push(`<p class="hint">Partie je u konce — ${gameOver === 'mat' ? 'mat' : 'pat'}.</p>`);
   } else {
     parts.push('<p class="hint">Zahraj tah — za bílé i za černé. Po každém tahu ti řeknu, jak byl dobrý a co bylo lepší.</p>');
   }

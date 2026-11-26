@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { Engine } from '../src/engine/engine.js';
 
 const BLACK_TO_MOVE = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
@@ -88,5 +88,41 @@ describe('Engine — selhání', () => {
     const e = new Engine(() => w);
     await e.ready();
     await expect(e.analyse(BLACK_TO_MOVE, { movetimeMs: 10, timeoutMs: 50 })).rejects.toThrow('vypršel');
+  });
+});
+
+describe('Engine — zbloudilé řádky a start', () => {
+  test('info a bestmove starého rozboru po stop se ignorují', async () => {
+    let calls = 0;
+    const w = fakeWorker({
+      respond: (_, send, worker) => {
+        calls++;
+        if (calls === 1) {
+          worker.onStop = (s) => { worker.onStop = null; s('info depth 20 score cp 999 pv a2a3'); s('bestmove a2a3'); };
+        } else {
+          send('info depth 5 score cp 10 pv d2d4');
+          send('bestmove d2d4');
+        }
+      },
+    });
+    const e = new Engine(() => w);
+    await e.ready();
+    const first = e.analyse('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
+    first.catch(() => {});
+    const r = await e.analyse('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
+    expect(r.score).toEqual({ cp: 10 });
+    expect(r.bestMove).toBe('d2d4');
+  });
+
+  test('ready() má výchozí limit 30 s', async () => {
+    vi.useFakeTimers();
+    const e = new Engine(() => fakeWorker({ silentReady: true }));
+    let failed = false;
+    e.ready().catch(() => { failed = true; });
+    await vi.advanceTimersByTimeAsync(16000);
+    expect(failed).toBe(false);
+    await vi.advanceTimersByTimeAsync(20000);
+    expect(failed).toBe(true);
+    vi.useRealTimers();
   });
 });

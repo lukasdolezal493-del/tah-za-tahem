@@ -46,7 +46,7 @@ export class Engine {
     });
   }
 
-  async ready(timeoutMs = 15000) {
+  async ready(timeoutMs = 30000) {
     if (!this.readyPromise) {
       this.readyPromise = (async () => {
         await this.#waitFor('uci', 'uciok', timeoutMs);

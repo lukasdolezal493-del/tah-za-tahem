@@ -27,6 +27,12 @@ describe('renderPanel', () => {
     expect(renderPanel({ ...base, opening: { eco: 'C44', nameCz: 'Skotská hra' } })).toContain('Skotská hra');
   });
   test('prázdný stav vyzve k tahu', () => expect(renderPanel(base)).toContain('Zahraj tah'));
+  test('konec partie matem místo výzvy k tahu', () => {
+    const html = renderPanel({ ...base, gameOver: 'mat' });
+    expect(html).toContain('Partie je u konce — mat.');
+    expect(html).not.toContain('Zahraj tah');
+  });
+  test('konec partie patem', () => expect(renderPanel({ ...base, gameOver: 'pat' })).toContain('Partie je u konce — pat.'));
   test('escapuje HTML', () => {
     expect(renderPanel({ ...base, opening: { eco: 'X', nameCz: '<b>x</b>' } })).not.toContain('<b>x</b>');
   });

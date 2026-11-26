@@ -78,6 +78,7 @@ export function startApp(root) {
     const entry = state.moves[i - 1];
     if (!entry || entry.review || entry.loading || state.engineError) return;
     entry.loading = true;
+    entry.error = false;
     try {
       await engineReady;
       entry.review = await reviewMove(engine, state.fens[i - 1], entry.uci);
@@ -136,7 +137,9 @@ export function startApp(root) {
       $('panel').innerHTML = '<p class="error">Tenhle tah se nepodařilo rozebrat.</p>';
     } else {
       const loading = !!entry && !entry.review && !state.engineError;
-      $('panel').innerHTML = renderPanel({ review: entry?.review ?? null, loading, engineError: state.engineError, opening });
+      const pos = new Chess(state.fens[state.idx]);
+      const gameOver = pos.isCheckmate() ? 'mat' : pos.isStalemate() ? 'pat' : null;
+      $('panel').innerHTML = renderPanel({ review: entry?.review ?? null, loading, engineError: state.engineError, opening, gameOver });
     }
 
     const sans = state.moves.map((m) => m.san);

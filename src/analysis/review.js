@@ -4,6 +4,14 @@ import { toCzechSan, uciLineToCzechSan, formatLine } from '../chess/notation.js'
 
 const MAX_PLIES = 10;
 
+/** Po nejlepším tahu je vynucený mat o tah blíž. */
+function mateCloser(score, mover) {
+  if (score.mate === undefined) return score;
+  if (mover === 'w' && score.mate > 1) return { mate: score.mate - 1 };
+  if (mover === 'b' && score.mate < -1) return { mate: score.mate + 1 };
+  return score;
+}
+
 /**
  * Rozbor jednoho tahu.
  * @returns {Promise<{status:'ok'|'mat'|'pat', moveSan:string, grade?:string, label?:string,
@@ -29,7 +37,7 @@ export async function reviewMove(engine, fenBefore, moveUci) {
 
   const before = await engine.analyse(fenBefore);
   const isBest = moveUci === before.bestMove;
-  const after = isBest ? { score: before.score } : await engine.analyse(fenAfter);
+  const after = isBest ? { score: mateCloser(before.score, mover), pv: before.pv.slice(1) } : await engine.analyse(fenAfter);
 
   const { grade, label } = gradeMove({ before: before.score, after: after.score, mover, isBest });
   const bestLineUci = before.pv.slice(0, MAX_PLIES);

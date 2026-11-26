@@ -97,3 +97,16 @@ test('dobrý tah zmíní i nejpřesnější tah', async () => {
   expect(r.grade).toBe('dobry');
   expect(r.sentence).toContain('Nejpřesnější bylo e4');
 });
+
+test('po nejlepším tahu se počet tahů do matu sníží', async () => {
+  const before = '6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1';
+  const eng = fakeEngine({ [before]: { bestMove: 'a1a8', score: { mate: 1 }, pv: ['a1a8'] } });
+  const r = await reviewMove(eng, before, 'a1a8');
+  expect(r.status).toBe('mat');
+});
+
+test('nejlepší tah s matem za 3 → po tahu mat za 2', async () => {
+  const eng = fakeEngine({ [START]: { bestMove: 'e2e4', score: { mate: 3 }, pv: ['e2e4'] } });
+  const r = await reviewMove(eng, START, 'e2e4');
+  expect(r.scoreAfter).toBe('bílý dá mat za 2');
+});

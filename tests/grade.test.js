@@ -45,7 +45,7 @@ describe('formatScore', () => {
     [{ cp: 80 }, '+0,8'],
     [{ cp: -150 }, '−1,5'],
     [{ cp: 0 }, '0,0'],
-    [{ mate: 3 }, 'mat za 3'],
+    [{ mate: 3 }, 'bílý dá mat za 3'],
     [{ mate: -3 }, 'černý dá mat za 3'],
   ])('%o → %s', (s, txt) => expect(formatScore(s)).toBe(txt));
 });
