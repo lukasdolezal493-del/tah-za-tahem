@@ -5,3 +5,4 @@ public/engine/
 .superpowers/
 public/cm/
 docs/
+.cache/
