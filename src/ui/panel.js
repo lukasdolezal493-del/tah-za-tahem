@@ -17,11 +17,20 @@ export function renderPanel({ review, loading, engineError, opening, gameOver = 
       parts.push(`<div class="grade grade-pat">${esc(review.moveSan)} — Pat</div><p>${esc(review.sentence)}</p>`);
     } else {
       parts.push(`<div class="grade grade-${esc(review.grade)}">${esc(review.moveSan)} — ${esc(review.label)}</div>`);
-      parts.push(`<p class="sentence">${esc(review.sentence)}</p>`);
+      const bad = ['nepresnost', 'chyba', 'hruba'].includes(review.grade);
+      if (!bad) parts.push(`<p class="sentence">${esc(review.sentence)}</p>`);
+      if (review.reasons?.length) {
+        parts.push(`<ul class="reasons">${review.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`);
+      }
+      if (review.better) parts.push(`<p class="better">${esc(review.better)}</p>`);
       parts.push(`<p class="score">Hodnocení po tahu: <strong>${esc(review.scoreAfter)}</strong> <small>(+ = lepší bílý, − = lepší černý)</small></p>`);
       if (review.bestLineUci?.length) {
         const label = review.grade === 'vyborny' ? 'Ukázat, jak hra pokračuje' : `Ukázat lepší tah ${esc(review.bestMoveSan)} a pokračování`;
         parts.push(`<button type="button" class="btn btn-primary" data-action="show-line">${label}</button>`);
+      }
+      if (review.terms?.length) {
+        const items = review.terms.map((t) => `<dt>${esc(t.term)}</dt><dd>${esc(t.text)}</dd>`).join('');
+        parts.push(`<details class="glossary"><summary>Co to znamená?</summary><dl>${items}</dl></details>`);
       }
     }
   } else if (gameOver) {

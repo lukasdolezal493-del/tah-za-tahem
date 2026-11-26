@@ -54,3 +54,10 @@ body { margin: 0; }
   .board-wrap { flex: 0 0 560px; margin: 0; }
   .side { flex: 1; margin: 0; }
 }
+.reasons { margin: 8px 0; padding-left: 20px; line-height: 1.45; }
+.reasons li { margin-bottom: 6px; }
+.better { background: #eaf4ee; border-left: 4px solid var(--accent); padding: 8px 12px; border-radius: 6px; line-height: 1.45; }
+.glossary { margin-top: 12px; }
+.glossary summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--accent); font-weight: 600; }
+.glossary dt { font-weight: 700; margin-top: 6px; }
+.glossary dd { margin: 2px 0 0; color: var(--muted); }

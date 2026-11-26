@@ -81,7 +81,7 @@ export function startApp(root) {
     entry.error = false;
     try {
       await engineReady;
-      entry.review = await reviewMove(engine, state.fens[i - 1], entry.uci);
+      entry.review = await reviewMove(engine, state.fens[i - 1], entry.uci, { history: state.moves.slice(0, i - 1).map((m) => m.uci) });
     } catch (e) {
       if (e.message !== 'zruseno') entry.error = true;
     } finally {

@@ -11,10 +11,9 @@ const hruba = {
 describe('renderPanel', () => {
   test('počítá', () => expect(renderPanel({ ...base, loading: true })).toContain('Počítám'));
   test('engine selhal', () => expect(renderPanel({ ...base, engineError: true })).toContain('nepodařilo načíst'));
-  test('hrubá chyba ukáže známku, variantu a tlačítko', () => {
+  test('hrubá chyba ukáže známku a tlačítko ukázky', () => {
     const html = renderPanel({ ...base, review: hruba });
     expect(html).toContain('Hrubá chyba');
-    expect(html).toContain('2. Jf3 Jc6 3. Sb5 a6');
     expect(html).toContain('data-action="show-line"');
     expect(html).toContain('grade-hruba');
   });
@@ -33,6 +32,20 @@ describe('renderPanel', () => {
     expect(html).not.toContain('Zahraj tah');
   });
   test('konec partie patem', () => expect(renderPanel({ ...base, gameOver: 'pat' })).toContain('Partie je u konce — pat.'));
+  test('důvody, lepší tah a slovníček', () => {
+    const html = renderPanel({ ...base, review: { ...hruba, reasons: ['Nechal jsi nekrytou dámu na g4 — soupeř ji vezme.'], better: 'Lepší bylo Jf3 — drží pozici lépe.', terms: [{ term: 'Nekrytá figura', text: 'Figura, kterou…' }] } });
+    expect(html).toContain('<li>Nechal jsi nekrytou dámu na g4 — soupeř ji vezme.</li>');
+    expect(html).toContain('class="better"');
+    expect(html).toContain('Co to znamená?');
+    expect(html).toContain('Nekrytá figura');
+  });
+  test('u chyby se neopakuje název známky ve větě', () => {
+    const html = renderPanel({ ...base, review: { ...hruba, sentence: 'Hrubá chyba.', reasons: [], better: null, terms: [] } });
+    expect(html.match(/Hrubá chyba/g)).toHaveLength(1);
+  });
+  test('bez pojmů žádný slovníček', () => {
+    expect(renderPanel({ ...base, review: { ...hruba, reasons: [], better: null, terms: [] } })).not.toContain('Co to znamená?');
+  });
   test('escapuje HTML', () => {
     expect(renderPanel({ ...base, opening: { eco: 'X', nameCz: '<b>x</b>' } })).not.toContain('<b>x</b>');
   });

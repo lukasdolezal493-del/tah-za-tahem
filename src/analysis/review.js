@@ -1,6 +1,8 @@
 import { Chess } from 'chess.js';
 import { gradeMove, formatScore } from '../engine/grade.js';
 import { toCzechSan, uciLineToCzechSan, formatLine } from '../chess/notation.js';
+import { explainMove } from './explain.js';
+import { GLOSSARY } from './glossary.js';
 
 const MAX_PLIES = 10;
 
@@ -18,7 +20,7 @@ function mateCloser(score, mover) {
  *   scoreAfter?:string, bestMoveSan:string|null, bestMoveUci:string|null, bestLine:string,
  *   bestLineUci:string[], sentence:string}>}
  */
-export async function reviewMove(engine, fenBefore, moveUci) {
+export async function reviewMove(engine, fenBefore, moveUci, { history = [] } = {}) {
   const chess = new Chess(fenBefore);
   const mover = chess.turn();
   const move = chess.move({ from: moveUci.slice(0, 2), to: moveUci.slice(2, 4), promotion: moveUci[4] });
@@ -26,12 +28,12 @@ export async function reviewMove(engine, fenBefore, moveUci) {
   const fenAfter = chess.fen();
 
   if (chess.isCheckmate()) {
-    return { status: 'mat', moveSan, bestMoveSan: null, bestMoveUci: null, bestLine: '', bestLineUci: [], sentence: 'Mat! Partie skončila.' };
+    return { status: 'mat', moveSan, bestMoveSan: null, bestMoveUci: null, bestLine: '', bestLineUci: [], sentence: 'Mat! Partie skončila.', reasons: [], better: null, terms: [] };
   }
   if (chess.isStalemate()) {
     return {
       status: 'pat', moveSan, bestMoveSan: null, bestMoveUci: null, bestLine: '', bestLineUci: [],
-      sentence: 'Pat — remíza. Soupeř nemá žádný tah, ale není v šachu.',
+      sentence: 'Pat — remíza. Soupeř nemá žádný tah, ale není v šachu.', reasons: [], better: null, terms: [],
     };
   }
 
@@ -49,7 +51,13 @@ export async function reviewMove(engine, fenBefore, moveUci) {
   let sentence;
   if (grade === 'vyborny') sentence = 'Dobře. Tohle je nejlepší tah.';
   else if (grade === 'dobry') sentence = `Dobře. Tohle je jeden z dobrých tahů. Nejpřesnější bylo ${bestMoveSan}.`;
-  else sentence = `${label}: tímto tahem si zhoršuješ pozici (hodnocení ${scoreAfter}). Lepší bylo ${bestMoveSan} — pokračování: ${bestLine}.`;
+  else sentence = `${label}.`;
 
-  return { status: 'ok', moveSan, grade, label, scoreAfter, bestMoveSan, bestMoveUci: before.bestMove, bestLine, bestLineUci, sentence };
+  const ex = explainMove({ fenBefore, moveUci, afterPv: after.pv ?? [], afterScore: after.score, bestLineUci, bestScore: before.score, grade, history });
+  const terms = ex.terms.map((k) => GLOSSARY[k]).filter(Boolean);
+
+  return {
+    status: 'ok', moveSan, grade, label, scoreAfter, bestMoveSan, bestMoveUci: before.bestMove, bestLine, bestLineUci, sentence,
+    reasons: ex.reasons, better: grade === 'dobry' ? null : ex.better, terms,
+  };
 }

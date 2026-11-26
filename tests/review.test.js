@@ -49,9 +49,9 @@ describe('reviewMove', () => {
     expect(r.moveSan).toBe('Dg4');
     expect(r.bestMoveSan).toBe('Jf3');
     expect(r.bestLine).toBe('2. Jf3 Jc6 3. Sb5 a6');
-    expect(r.sentence).toContain('Lepší bylo Jf3');
-    expect(r.sentence).toContain('zhoršuješ');
-    expect(r.sentence).toContain('2. Jf3 Jc6 3. Sb5 a6');
+    expect(r.better).toContain('Lepší bylo Jf3');
+    expect(r.sentence).toBe('Hrubá chyba.');
+    expect(r.better).toContain('2. Jf3 Jc6 3. Sb5 a6');
     expect(r.scoreAfter).toBe('−8,0');
   });
 
@@ -109,4 +109,28 @@ test('nejlepší tah s matem za 3 → po tahu mat za 2', async () => {
   const eng = fakeEngine({ [START]: { bestMove: 'e2e4', score: { mate: 3 }, pv: ['e2e4'] } });
   const r = await reviewMove(eng, START, 'e2e4');
   expect(r.scoreAfter).toBe('bílý dá mat za 2');
+});
+
+describe('vysvětlení v rozboru', () => {
+  test('visící dáma → důvod, lepší tah a slovníček', async () => {
+    const before = fenOf('e4', 'd5');
+    const after = fenAfter(before, 'd1g4');
+    const eng = fakeEngine({
+      [before]: { bestMove: 'e4d5', score: { cp: 30 }, pv: ['e4d5', 'd8d5'] },
+      [after]: { bestMove: 'c8g4', score: { cp: -900 }, pv: ['c8g4'] },
+    });
+    const r = await reviewMove(eng, before, 'd1g4', { history: ['e2e4', 'd7d5'] });
+    expect(r.reasons[0]).toContain('nekrytou dámu');
+    expect(r.better).toContain('Lepší bylo exd5');
+    expect(r.terms[0].term).toBe('Nekrytá figura');
+    expect(r.sentence).toBe('Hrubá chyba.');
+  });
+
+  test('výborný tah: žádné důvody ani lepší tah', async () => {
+    const eng = fakeEngine({ [START]: { bestMove: 'e2e4', score: { cp: 30 }, pv: ['e2e4'] } });
+    const r = await reviewMove(eng, START, 'e2e4');
+    expect(r.reasons).toEqual([]);
+    expect(r.better).toBeNull();
+    expect(r.terms).toEqual([]);
+  });
 });
