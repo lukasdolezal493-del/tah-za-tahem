@@ -57,10 +57,22 @@ export function forkAfter(fen, uci) {
   const chess = new Chess(fen);
   const move = playUci(chess, uci);
   if (!move) return null;
+  const opp = other(move.color);
+  const forkerValue = VALUE[chess.get(move.to).type] || 0;
+  // figuru, která vidličku dělá, nesmí jít vzít zadarmo nebo levnější figurou
+  const oppAtt = chess.attackers(move.to, opp);
+  if (oppAtt.length) {
+    const def = chess.attackers(move.to, move.color);
+    const minAtt = Math.min(...oppAtt.map((s) => VALUE[chess.get(s).type] || 100));
+    if (!def.length || minAtt < forkerValue) return null;
+  }
   const targets = [];
-  for (const p of pieces(chess, other(move.color))) {
+  for (const p of pieces(chess, opp)) {
     if (p.type !== 'k' && VALUE[p.type] < 3) continue;
-    if (chess.attackers(p.square, move.color).includes(move.to)) targets.push({ square: p.square, type: p.type });
+    if (!chess.attackers(p.square, move.color).includes(move.to)) continue;
+    // cíl se počítá, jen když je to král, je nekrytý, nebo je dražší než útočník
+    const defended = chess.attackers(p.square, opp).length > 0;
+    if (p.type === 'k' || !defended || VALUE[p.type] > forkerValue) targets.push({ square: p.square, type: p.type });
   }
   if (targets.length < 2) return null;
   const rank = (t) => (t.type === 'k' ? 100 : VALUE[t.type]);

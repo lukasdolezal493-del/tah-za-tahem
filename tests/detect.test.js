@@ -68,3 +68,17 @@ describe('pinsAgainst', () => {
     expect(pinsAgainst('4k3/8/8/8/1n6/8/3N4/4K3 w - - 0 1', 'w')).toEqual([]);
   });
 });
+
+describe('forkAfter — falešné vidličky', () => {
+  test('kryté cíle napadené dámou nejsou vidlička', () => {
+    // černá dáma bere d5, napadne jezdce c4 a střelce e4, oba kryté pěšci
+    expect(forkAfter('3qk3/8/8/3P4/2N1B3/1P3P2/8/4K1n1 b - - 0 1', 'd8d5')).toBeNull();
+  });
+  test('jezdec, kterého lze vzít pěšcem, nedělá vidličku', () => {
+    expect(forkAfter('4k3/1b1b4/1pp1p3/8/8/3N4/8/4K3 w - - 0 1', 'd3c5')).toBeNull();
+  });
+  test('jezdec napadající dražší figury je vidlička, i když jsou kryté', () => {
+    const f = forkAfter('5k2/2q3r1/8/8/3N4/8/8/4K3 w - - 0 1', 'd4e6');
+    expect(f.targets.map((x) => x.type)).toEqual(['k', 'q', 'r']);
+  });
+});

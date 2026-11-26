@@ -53,7 +53,7 @@ describe('proč byl tah horší', () => {
   });
 
   test('soupeřova vidlička', () => {
-    const r = explainMove({ ...base, fenBefore: '4k3/8/8/8/1n6/8/7P/R3K3 w - - 0 1', moveUci: 'h2h3', afterPv: ['b4c2'], afterScore: { cp: -500 }, grade: 'hruba' });
+    const r = explainMove({ ...base, fenBefore: '4k3/8/8/8/1n6/8/7P/R3K3 w - - 0 1', moveUci: 'h2h3', afterPv: ['b4c2', 'e1d2', 'c2a1'], afterScore: { cp: -500 }, grade: 'hruba' });
     expect(r.reasons[0]).toContain('Jc2');
     expect(r.reasons[0]).toContain('jezdec napadne najednou krále a věž');
     expect(r.terms).toContain('vidlicka');
@@ -123,7 +123,7 @@ describe('co přináší lepší tah', () => {
     expect(r.better).toContain('Lepší bylo Sxg4 — získáš dámu');
   });
   test('vidlička', () => {
-    const r = explainMove({ ...base, fenBefore: '4k3/2q3r1/8/8/3N4/8/7P/4K3 w - - 0 1', moveUci: 'h2h3', bestLineUci: ['d4e6'], bestScore: { cp: 500 } });
+    const r = explainMove({ ...base, fenBefore: '4k3/2q3r1/8/8/3N4/8/7P/4K3 w - - 0 1', moveUci: 'h2h3', bestLineUci: ['d4e6', 'g7g6', 'e6c7'], bestScore: { cp: 500 } });
     expect(r.better).toContain('Lepší bylo Je6 — jezdec napadne najednou dámu a věž');
     expect(r.terms).toContain('vidlicka');
   });
@@ -134,5 +134,53 @@ describe('co přináší lepší tah', () => {
   test('u výborného tahu žádné „lepší"', () => {
     const r = explainMove({ ...base, fenBefore: START, moveUci: 'e2e4', bestLineUci: ['e2e4'], grade: 'vyborny' });
     expect(r.better).toBeNull();
+  });
+});
+
+describe('opravy po kontrole', () => {
+  test('dáma bere uprostřed a napadá kryté figury — žádná vidlička', () => {
+    const r = explainMove({ ...base, fenBefore: '3qk3/8/8/3P4/2N1B3/1P3P2/8/4K3 w - - 0 30', moveUci: 'e1f2', afterPv: ['d8d5'], afterScore: { cp: -100 }, grade: 'chyba' });
+    expect(r.reasons.join(' ')).not.toContain('vidlička');
+  });
+  test('lepší tah: falešná vidlička se nehlásí', () => {
+    const r = explainMove({ ...base, fenBefore: '4k3/1b1b4/1pp1p3/8/8/3N4/7P/4K3 w - - 0 30', moveUci: 'h2h3', bestLineUci: ['d3c5', 'b6c5'], bestScore: { cp: 0 } });
+    expect(r.better).not.toContain('vidlička');
+  });
+  test('lepší tah vidlička jen když ve variantě získáš materiál', () => {
+    const r = explainMove({ ...base, fenBefore: '4k3/2q3r1/8/8/3N4/8/7P/4K3 w - - 0 1', moveUci: 'h2h3', bestLineUci: ['d4e6', 'c7c5', 'e6g7'], bestScore: { cp: 500 } });
+    expect(r.better).toContain('Lepší bylo Je6 — jezdec napadne najednou dámu a věž');
+  });
+  test('stejná figura podruhé se nehlásí, když jsou ostatní vyvinuté', () => {
+    const fen = 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 0 5';
+    const r = explainMove({ ...base, fenBefore: fen, moveUci: 'f3g5', grade: 'nepresnost', history: ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4', 'f8c5', 'b1c3', 'g8f6', 'd2d3'] });
+    expect(r.reasons.join(' ')).not.toContain('stejnou figurou');
+  });
+  test('stejná figura podruhé se nehlásí, když musela uhnout', () => {
+    // jezdec f3 je napadený pěšcem e4 → musí uhnout
+    const r = explainMove({ ...base, fenBefore: 'rnbqkbnr/pppp1ppp/8/8/4p3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3', moveUci: 'f3g5', grade: 'nepresnost', history: ['g1f3', 'e7e5', 'e2e4', 'e5e4'] });
+    expect(r.reasons.join(' ')).not.toContain('stejnou figurou');
+  });
+  test('vazba: věž na linii může uhnout podél linie — text „nesmí uhnout z linie"', () => {
+    const r = explainMove({ ...base, fenBefore: '4r1k1/8/8/8/8/8/R7/4K3 w - - 0 30', moveUci: 'a2e2', grade: 'nepresnost' });
+    expect(r.reasons.join(' ')).not.toContain('nesmí se pohnout');
+    expect(r.reasons.join(' ')).not.toContain('vazba');
+  });
+  test('vazba jezdce: nesmí uhnout z linie', () => {
+    const r = explainMove({ ...base, fenBefore: '4k3/8/8/8/1b6/8/3N4/3K4 w - - 0 20', moveUci: 'd1e1', grade: 'nepresnost' });
+    expect(r.reasons[0]).toContain('nesmí uhnout z linie');
+  });
+  test('při přehlédnutém matu se hlásí jen mat', () => {
+    const r = explainMove({ ...base, fenBefore: fenOf('f3', 'e5'), moveUci: 'g2g4', afterPv: ['d8h4'], afterScore: { mate: -1 }, grade: 'hruba' });
+    expect(r.reasons).toHaveLength(1);
+  });
+  test('„soupeř ho vezme" jen když ho soupeř ve variantě opravdu bere', () => {
+    // bílý nechá jezdce na b4 nekrytého (napadá ho dáma), ale soupeř ve variantě bere věž h1
+    const r = explainMove({ ...base, fenBefore: '4k3/8/1q6/8/8/8/N6P/4K2R w - - 0 30', moveUci: 'a2b4', afterPv: ['b6g1', 'e1e2', 'g1h1'], afterScore: { cp: -500 }, grade: 'hruba' });
+    expect(r.reasons.join(' ')).not.toContain('vezme');
+  });
+  test('zisk věže+jezdce není „dámu"', () => {
+    const r = explainMove({ ...base, fenBefore: 'r3k3/8/8/8/8/8/n6P/R3K3 w - - 0 30', moveUci: 'h2h3', bestLineUci: ['a1a2', 'e8d7', 'a2a8'], bestScore: { cp: 800 } });
+    expect(r.better).not.toContain('získáš dámu');
+    expect(r.better).toContain('získáš materiál');
   });
 });

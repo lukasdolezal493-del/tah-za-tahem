@@ -28,6 +28,29 @@ function materialWords(n) {
   return `${n} ${n <= 4 ? 'pěšce' : 'pěšců'}`;
 }
 
+/** „za 8 pěšců" — 2. pád množného čísla podle počtu. */
+const pesci = (n) => (n === 1 ? 'pěšce' : n <= 4 ? `${n} pěšce` : `${n} pěšců`);
+
+/** Figury, které hráč ve variantě bere (prvních `plies` půltahů). */
+function capturesInLine(fen, line, plies = 4) {
+  const c = new Chess(fen);
+  const me = c.turn();
+  const out = [];
+  for (const uci of line.slice(0, plies)) {
+    let m;
+    try {
+      m = c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+    } catch {
+      break;
+    }
+    if (m.captured && m.color === me) out.push(m.captured);
+  }
+  return out;
+}
+
+/** Bere soupeř ve variantě (jeho tahy = sudé indexy) figuru na poli `square`? */
+const opponentTakesOn = (line, square) => line.some((u, i) => i % 2 === 0 && u.slice(2, 4) === square);
+
 function play(fen, uci) {
   const c = new Chess(fen);
   try {
@@ -58,18 +81,20 @@ function openingPrinciple({ chess, move, fenBefore, history, moveNumber }) {
       return { text: 'Pohybem krále jsi přišel o rošádu — král zůstane ve středu, kde je zranitelný.', terms: ['rosada'] };
     }
   }
-  if (moveNumber <= 8 && !move.captured && move.piece !== 'p' && history.some((u) => u.slice(2, 4) === move.from)) {
+  const home = player === 'w' ? ['b1', 'g1', 'c1', 'f1'] : ['b8', 'g8', 'c8', 'f8'];
+  const undeveloped = home.filter((sq) => {
+    const p = chess.get(sq);
+    return p && p.color === player && (p.type === 'n' || p.type === 'b');
+  }).length;
+  const wasAttacked = before.attackers(move.from, player === 'w' ? 'b' : 'w').length > 0;
+  if (moveNumber <= 8 && !move.captured && move.piece !== 'p' && !wasAttacked && undeveloped >= 2
+    && history.some((u) => u.slice(2, 4) === move.from)) {
     return { text: 'Táhneš stejnou figurou podruhé, zatímco ostatní stojí doma. Nejdřív vyvíjej další figury.', terms: ['vyvoj'] };
   }
   if (move.piece === 'p' && move.from[0] === 'f' && moveNumber <= 8) {
     return { text: 'Pohyb pěšcem f oslabuje krále — otevře se k němu diagonála.', terms: [] };
   }
   if (move.piece === 'p' && 'abgh'.includes(move.from[0]) && moveNumber <= 6) {
-    const home = player === 'w' ? ['b1', 'g1', 'c1', 'f1'] : ['b8', 'g8', 'c8', 'f8'];
-    const undeveloped = home.filter((sq) => {
-      const p = chess.get(sq);
-      return p && p.color === player && (p.type === 'n' || p.type === 'b');
-    }).length;
     if (undeveloped >= 3) {
       return { text: 'Okrajové tahy pěšcem zdržují vývoj — přednost má jezdec, střelec a boj o střed.', terms: ['vyvoj', 'stred'] };
     }
@@ -105,24 +130,25 @@ export function explainMove({ fenBefore, moveUci, afterPv = [], afterScore, best
       const line = formatLine(fenAfter, uciLineToCzechSan(fenAfter, afterPv.slice(0, 3)));
       add(`Přehlédl jsi mat — soupeř dá mat za ${oppMate} (${line}).`, ['mat']);
     }
+    const onlyMate = oppMate !== null && afterPv.length > 0;
+    const loss = -materialSwing(fenBefore, [moveUci, ...afterPv], 5);
 
     // 2. soupeřova vidlička
     const reply = afterPv[0];
-    const fork = reply ? forkAfter(fenAfter, reply) : null;
-    if (fork && oppMate === null) {
+    const fork = reply && !onlyMate && loss >= 2 ? forkAfter(fenAfter, reply) : null;
+    if (fork) {
       const san = uciLineToCzechSan(fenAfter, [reply])[0];
       add(`Soupeř zahraje ${san} a jeho ${PIECE_NAME_1[fork.type]} napadne najednou ${joinTargets(fork.targets)} — tomu se říká vidlička.`, ['vidlicka']);
     }
 
-    // 3. nekrytá figura (nikdo ji nekryje)
-    const loss = -materialSwing(fenBefore, [moveUci, ...afterPv], 5);
+    // 3. nekrytá figura (nikdo ji nekryje a soupeř ji ve variantě opravdu bere)
     const hangingBefore = new Set(hangingPieces(fenBefore, player).map((h) => h.square + h.type));
     const undefended = hangingPieces(fenAfter, player).filter((h) => {
       if (hangingBefore.has(h.square + h.type) && h.square !== move.to) return false;
-      return chess.attackers(h.square, player).length === 0;
+      return chess.attackers(h.square, player).length === 0 && opponentTakesOn(afterPv, h.square);
     });
     let materialExplained = false;
-    if (undefended.length && afterPv.length && loss >= 2) {
+    if (!onlyMate && undefended.length && loss >= 2) {
       const h = undefended[0];
       add(`Nechal jsi ${nekryty4(h.type)} na ${h.square} — soupeř ji vezme.`.replace('ji vezme', FEMININE[h.type] ? 'ji vezme' : 'ho vezme'), ['nekryta']);
       materialExplained = true;
@@ -130,20 +156,22 @@ export function explainMove({ fenBefore, moveUci, afterPv = [], afterScore, best
 
     // 4. nová vazba
     const pinnedBefore = new Set(pinsAgainst(fenBefore, player).map((p) => p.square));
-    const newPin = pinsAgainst(fenAfter, player).find((p) => !pinnedBefore.has(p.square));
+    const newPin = onlyMate ? null : pinsAgainst(fenAfter, player)
+      .find((p) => !pinnedBefore.has(p.square) && !chess.attackers(p.by, player).includes(p.square));
     if (newPin) {
-      add(`Tvůj ${PIECE_NAME_1[newPin.type]} na ${newPin.square} je teď ${privazany(newPin.type)} ke králi (vazba) — nesmí se pohnout.`
+      const odkryl = FEMININE[newPin.type] ? 'odkryla' : 'odkryl';
+      add(`Tvůj ${PIECE_NAME_1[newPin.type]} na ${newPin.square} je teď ${privazany(newPin.type)} ke králi (vazba) — nesmí uhnout z linie, jinak by ${odkryl} krále.`
         .replace('Tvůj věž', 'Tvoje věž').replace('Tvůj dáma', 'Tvoje dáma'), ['vazba']);
     }
 
     // 5. ztráta materiálu ve variantě
-    if (!materialExplained && oppMate === null && !fork && afterPv.length && loss >= 2) {
+    if (!onlyMate && !materialExplained && !fork && afterPv.length && loss >= 2) {
       const line = formatLine(fenAfter, uciLineToCzechSan(fenAfter, afterPv.slice(0, 3)));
       add(`Po ${line} přijdeš o materiál (zhruba ${materialWords(loss)}).`);
     }
 
     // 6. zásady zahájení
-    if (BAD_GRADES.has(grade) && moveNumber <= OPENING_LAST_MOVE) {
+    if (!onlyMate && BAD_GRADES.has(grade) && moveNumber <= OPENING_LAST_MOVE) {
       const p = openingPrinciple({ chess, move, fenBefore, history, moveNumber });
       if (p) add(p.text, p.terms);
     }
@@ -161,11 +189,14 @@ export function explainMove({ fenBefore, moveUci, afterPv = [], afterScore, best
     if (myMate !== null && myMate <= 3) {
       why = `vede k matu za ${myMate}`;
       terms.push('mat');
-    } else if (bestFork) {
+    } else if (bestFork && gain >= 2) {
       why = `${PIECE_NAME_1[bestFork.type]} napadne najednou ${joinTargets(bestFork.targets)} (vidlička)`;
       terms.push('vidlicka');
-    } else if (gain >= 2 || (gain >= 1 && bestLineUci.length <= 2)) {
-      why = `získáš ${materialWords(gain)}`;
+    } else if (gain >= 1) {
+      const named = capturesInLine(fenBefore, bestLineUci).find((t) => VALUE[t] >= 3 && Math.abs(VALUE[t] - gain) <= 1);
+      if (named) why = `získáš ${PIECE_NAME[named]}`;
+      else if (gain <= 2) why = `získáš ${pesci(gain)}`;
+      else why = `získáš materiál (v hodnotě zhruba ${pesci(gain)})`;
     } else {
       why = 'drží pozici lépe';
     }
