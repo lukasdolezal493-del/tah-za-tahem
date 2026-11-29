@@ -9,4 +9,4 @@ docs/
 handoff.md
 
 # jednorázové pomocné skripty (jen lokálně)
-scripts/_*.mjs
+scripts/_*
