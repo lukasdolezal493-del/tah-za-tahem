@@ -39,10 +39,9 @@ export default {
       "id": "d3",
       "type": "odbocka",
       "name": "Odbočka: 4. d3",
-      "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6 O-O d6 c3 a6 a4 Ba7",
+      "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6 O-O d6 c3 O-O",
       "comments": {
-        "12": "a6 předem chystá ústup střelce.",
-        "14": "Střelec ustoupí na a7, kde ho pěšci nevyženou."
+        "12": "Rošáda. Pozice je stejná jako v hlavní linii, jen přišla jiným pořadím tahů — pokračuj podle ní."
       }
     },
     {

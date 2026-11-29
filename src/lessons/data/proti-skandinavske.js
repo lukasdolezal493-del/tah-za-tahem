@@ -58,15 +58,27 @@ export default {
       }
     },
     {
-      "id": "past-je5",
+      "id": "past-jc6",
       "type": "past",
-      "name": "Past: dáma bez ústupu",
-      "moves": "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 Bf5 Ne5 Nbd7 Nc4",
-      "summary": "Černý nezahrál … c6, jeho dáma na a5 má málo bezpečných polí a tvůj jezdec ji pronásleduje.",
+      "name": "Past: 4… Jc6",
+      "moves": "e4 d5 exd5 Qxd5 Nc3 Qd6 d4 Nc6 Nb5 Qd7 Bf4",
       "comments": {
-        "11": "Jezdec skočí do středu a chystá Jc4 s útokem na dámu.",
-        "12": "Chyba — černý měl zahrát … c6. Bez něj má dáma na a5 málo bezpečných polí.",
-        "13": "Jezdec napadá dámu a5 a ta má málo polí. Černý ztratí materiál."
+        "6": "Dáma ustoupí na d6.",
+        "8": "Chyba: jezdec zablokoval pěšce c7, takže černý nemůže zahrát c6 a hlídat pole b5. Tvůj jezdec tam skočí.",
+        "9": "Jezdec napadá dámu a hrozí Jxc7+ — vidlička na krále a věž.",
+        "10": "Dáma uhne a kryje c7.",
+        "11": "Střelec přidá druhý útok na c7. Hrozí Jxc7+ a černý se těžko brání bez ztráty materiálu."
+      }
+    },
+    {
+      "id": "past-sf5",
+      "type": "past",
+      "name": "Past: 4… Sf5",
+      "moves": "e4 d5 exd5 Qxd5 Nc3 Qd6 d4 Bf5 Qf3",
+      "comments": {
+        "6": "Dáma ustoupí na d6.",
+        "8": "Chyba: střelec f5 nikdo nekryje a pěšec b7 zůstal bez střelce.",
+        "9": "Dáma napadá zároveň střelce f5 i pěšce b7. Obojí černý neubrání — aspoň pěšce získáš."
       }
     },
     {

@@ -47,17 +47,32 @@ export default {
       }
     },
     {
-      "id": "past-milner-barry",
+      "id": "past-jxd4",
       "type": "past",
-      "name": "Past: šach Sb5+ a ztracená dáma",
-      "moves": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 Bd3 cxd4 cxd4 Nxd4 Nxd4 Qxd4 Bb5+",
-      "summary": "Když černý bere pěšce d4 a pak ještě dámou, odkrytý šach Sb5+ vyhraje dámu.",
+      "name": "Past: 7… Jxd4",
+      "moves": "e4 e6 d4 d5 e5 c5 c3 cxd4 cxd4 Nc6 Nc3 Bb4 Bd3 Nxd4 Qg4 Ne7 Qxd4",
       "comments": {
-        "11": "Střelec na d3. Pěšce d4 tím necháš jen s malou ochranou — je to léčka.",
-        "14": "Chyba! Černý bere pěšce.",
-        "15": "Měníš jezdce.",
-        "16": "Dáma bere zpět a vypadá spokojeně…",
-        "17": "Šach střelcem — a tvoje dáma d1 teď napadá černou dámu d4. Černý ji ztratí."
+        "12": "Střelec váže jezdce c3 k tvému králi.",
+        "13": "Vyvíjíš střelce a chystáš rošádu. Pěšec d4 zdánlivě visí.",
+        "14": "Chyba! Jezdec bere pěšce, ale nikdo ho nekryje: černou dámu zavírá vlastní pěšec d5.",
+        "15": "Dáma napadá zároveň jezdce d4 i pěšce g7 — dvojitý útok. Obojí černý neuhájí.",
+        "16": "Černý kryje g7 a chystá Jc6.",
+        "17": "Bereš jezdce. Máš figuru za pěšce."
+      }
+    },
+    {
+      "id": "past-jxd5",
+      "type": "past",
+      "name": "Past: 6… Jxd5",
+      "moves": "e4 e6 d4 c5 d5 exd5 exd5 d6 Nf3 Nf6 Bd3 Nxd5 Bb5+ Nc6 Qxd5",
+      "comments": {
+        "4": "Černý hraje c5 hned ve 2. tahu.",
+        "5": "Postoupíš pěšcem d5 a zabereš prostor.",
+        "7": "Bereš zpátky, pěšec d5 stojí uprostřed.",
+        "11": "Vyvíjíš střelce. Tvoje dáma na d1 se dívá na d5 — střelec d3 jí zatím stojí v cestě.",
+        "12": "Chyba! Jezdec bere pěšce d5 — vypadá to jako pěšec zadarmo, ale černý přehlédl odtažený útok.",
+        "13": "Šach střelcem! Střelec uhne z cesty a dáma teď napadá jezdce d5. Černý musí řešit šach.",
+        "15": "Bereš jezdce dámou. Máš figuru navíc."
       }
     },
     {
@@ -98,16 +113,6 @@ export default {
         "11": "Vyvíjíš jezdce.",
         "13": "Rošáda. Máš víc prostoru, dál Ve1 a d5.",
         "15": "Střelec ustoupí na c2: dál kryje e4 a může přejít na a4, kde přišpendlí jezdce d7 ke králi."
-      }
-    },
-    {
-      "id": "vetev-4",
-      "type": "vetev",
-      "name": "Větev: 6. Sd3 Sd7",
-      "moves": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 Bd3 Bd7 dxc5 Bxc5 O-O",
-      "comments": {
-        "13": "Po Sd7 už past se Sb5+ nefunguje — střelec d7 hlídá pole b5 a d4 by po cxd4 visel. Proto bereš sám na c5 a problém zmizí.",
-        "15": "Rošáda — král pryč ze středu, kde na f2 míří dáma i střelec. Pěšec e5 je dál tvůj klín."
       }
     },
     {

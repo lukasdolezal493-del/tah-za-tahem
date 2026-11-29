@@ -6,8 +6,8 @@ export default {
   "intro": "Proti 1. d4 hraješ 1… d5. Když bílý zahraje 2. c4 (dámský gambit), nabízí pěšce. Nebereš ho — hraješ 2… e6 a postavíš pevný střed. Je to jedna z nejspolehlivějších obran vůbec.",
   "plan": [
     "2… e6 drží pěšce d5. Neber c4.",
-    "Vyvíjej: Jf6, Se7, rošáda.",
-    "Pak h6 (zeptáš se střelce g5) a b6 se Sb7, nebo … c5 pro boj o střed.",
+    "Vyvíjej: Jf6, Jbd7, Se7, rošáda.",
+    "Pak h6 (zeptáš se střelce g5). Na c4 ber až po Sd3, potom c5 a a6.",
     "Když bílý vezme pěšce d5 jezdcem, často je to past — počítej!"
   ],
   "slot": "cerne-d4",
@@ -21,20 +21,20 @@ export default {
     {
       "id": "hlavni",
       "type": "hlavni",
-      "name": "Hlavní linie: 4. Sg5",
-      "moves": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6 Bd3 dxc4 Bxc4 a6 O-O Bb7",
+      "name": "Hlavní linie: 4… Jbd7",
+      "moves": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 e3 h6 Bh4 Be7 Nf3 O-O Bd3 dxc4 Bxc4 c5 O-O a6",
       "comments": {
         "3": "Dámský gambit — bílý nabízí pěšce c4.",
         "4": "Neber, drž d5 pěšcem e6.",
         "6": "Vyvíjíš.",
         "7": "Vazba jezdce f6 k dámě.",
-        "8": "Střelec e7 vazbu ruší.",
-        "10": "Rošáda.",
-        "12": "h6 — zeptáš se střelce.",
-        "14": "b6 a pak Sb7 — střelec půjde na dlouhou diagonálu.",
-        "16": "Bereš na c4 až teď, když bílý vyvinul střelce na d3 — ten musí táhnout podruhé a ty získáš čas.",
-        "18": "Připravíš b5: vyženeš střelce c4 a zabereš prostor.",
-        "20": "Střelec na dlouhou diagonálu — míří na střed a na královské křídlo. Dál Jbd7 a c5."
+        "8": "Jezdec d7 kryje jezdce f6 a chystá c5. Navíc tím stavíš past: když bílý vezme cxd5 exd5 Jxd5?, viz Past: slon.",
+        "10": "Ptáš se střelce g5: ustoupí, nebo se vymění?",
+        "12": "Vyvíjíš střelce. Jezdec f6 už není přišpendlený k dámě — střelec e7 stojí mezi nimi.",
+        "14": "Rošáda — král v bezpečí.",
+        "16": "Bereš na c4 až teď, když bílý vyvinul střelce na d3 — musí táhnout podruhé a ty získáš čas na c5.",
+        "18": "c5: útočíš na pěšce d4 a bojuješ o střed.",
+        "20": "a6 chystá b5: vyženeš střelce c4 a zabereš prostor. Dál b5, Sb7 a Dc7."
       }
     },
     {
@@ -115,18 +115,6 @@ export default {
       }
     },
     {
-      "id": "vetev-4",
-      "type": "vetev",
-      "name": "Větev: 5. Jf3",
-      "moves": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 Nf3 h6 Bh4 Nbd7 e3 O-O Bd3 dxc4",
-      "comments": {
-        "10": "Bílý hraje Jf3 místo e3 — ty pokračuješ stejně. h6 se ptá střelce g5.",
-        "12": "Vyvíjíš jezdce.",
-        "14": "Rošáda — král v bezpečí.",
-        "16": "Bereš na c4 až teď, když bílý vyvinul střelce na d3 — musí táhnout podruhé a ty získáš čas na c5."
-      }
-    },
-    {
       "id": "vetev-5",
       "type": "vetev",
       "name": "Větev: 4. e3",
@@ -137,18 +125,6 @@ export default {
         "12": "Bereš na c4 až teď — bílý střelec d3 musí táhnout podruhé.",
         "14": "Připravíš b5 s útokem na střelce.",
         "16": "Vyženeš střelce a zabereš prostor. Dál Sb7 a c5."
-      }
-    },
-    {
-      "id": "vetev-6",
-      "type": "vetev",
-      "name": "Větev: 5. e3",
-      "moves": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 e3 h6 Bh4 Be7 Nf3 O-O Bd3 dxc4",
-      "comments": {
-        "10": "Ptáš se střelce g5: ustoupí, nebo se vymění?",
-        "12": "Vyvíjíš střelce. Jezdec f6 už není přišpendlený k dámě — střelec e7 stojí mezi nimi.",
-        "14": "Rošáda — král v bezpečí.",
-        "16": "Bereš na c4 až teď, když bílý vyvinul střelce na d3 — musí táhnout podruhé a ty získáš čas na c5."
       }
     },
     {
