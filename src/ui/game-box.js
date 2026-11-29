@@ -25,6 +25,10 @@ function renderPlan(d, idx) {
   if (d.by === 'ja') {
     return `<p>⚠️ Tady jsi opustil plán: ${goto(d.ply, d.played, idx)}</p><p>Podle lekce se hraje ${exp}.</p>`;
   }
+  const plain = d.expected.map((e) => `<strong>${esc(e.label)}</strong>`).join(', ').replace(/, ([^,]*)$/, ' nebo $1');
+  if (!d.lesson && d.lessons?.length > 1) {
+    return `<p>Soupeř odbočil z tvých lekcí (${d.lessons.map(lessonLink).join(', ')}) tahem ${goto(d.ply, d.played, idx)}. V lekcích se tu hraje ${plain}.</p><p>${PRINCIPLES}</p>`;
+  }
   if (!d.lesson) {
     return `<p>Soupeř zahrál ${goto(d.ply, d.played, idx)} — na tohle zahájení lekci zatím nemáme.</p><p>${PRINCIPLES}</p>`;
   }

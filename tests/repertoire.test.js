@@ -64,3 +64,9 @@ test('past z lekce zahraná soupeřem je pořád v plánu', () => {
 test('žádné lekce pro barvu → bez lekce', () => {
   expect(findDeviation([], { ...game('e4 e5'), myColor: 'w' })).toEqual({ status: 'bez-lekce' });
 });
+
+test('soupeř odbočí, když jsou ve hře dvě lekce → seznam lekcí', () => {
+  const r = findDeviation(black, { ...game('d4 d5 e3 Nc6'), myColor: 'b' });
+  expect(r).toMatchObject({ status: 'odbocka', ply: 3, by: 'souper', lesson: null });
+  expect(r.lessons.map((l) => l.id).sort()).toEqual(['odmitnuty-damsky-gambit', 'proti-londynskemu']);
+});

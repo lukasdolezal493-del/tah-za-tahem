@@ -221,7 +221,11 @@ export function startApp(root) {
     return state.moves.map((m, i) => {
       const [, turn, , , , full] = state.fens[i].split(' ');
       const num = turn === 'w' ? `<span class="num">${full}.</span>` : (i === 0 ? `<span class="num">${full}…</span>` : '');
-      return `${num}<button type="button" class="mv${i + 1 === state.idx ? ' current' : ''}" data-goto="${i + 1}">${esc(m.san)}</button>`;
+      const btn = `<button type="button" class="mv${i + 1 === state.idx ? ' current' : ''}" data-goto="${i + 1}">${esc(m.san)}</button>`;
+      // číslo tahu + tah bílého + tah černého drží pohromadě na řádku
+      const open = turn === 'w' || i === 0 ? '<span class="pair">' : '';
+      const close = turn === 'b' || i === state.moves.length - 1 ? '</span>' : '';
+      return open + num + btn + close;
     }).join(' ');
   }
 
@@ -240,6 +244,11 @@ export function startApp(root) {
     const movesEl = $('moves');
     movesEl.classList.toggle('moves-list', !!state.game);
     movesEl.innerHTML = renderMoves();
+    // aktuální tah posunout do okénka se zápisem (jen okénko, ne celou stránku)
+    const cur = movesEl.querySelector('.mv.current');
+    if (cur && (cur.offsetTop < movesEl.scrollTop || cur.offsetTop > movesEl.scrollTop + movesEl.clientHeight - cur.offsetHeight)) {
+      movesEl.scrollTop = cur.offsetTop - movesEl.clientHeight / 2;
+    }
 
     const gameEl = $('game');
     const g = state.game;

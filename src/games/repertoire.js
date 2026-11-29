@@ -41,7 +41,7 @@ const single = (lessons) => (lessons.size === 1 ? [...lessons][0] : null);
  * Výsledky:
  *  - { status: 'bez-lekce' } — pro tuhle barvu nemáme lekce
  *  - { status: 'podle-planu', ply, reason: 'konec-lekce'|'konec-partie', lesson }
- *  - { status: 'odbocka', ply, by: 'ja'|'souper', played, expected: [{label, lesson}], lesson }
+ *  - { status: 'odbocka', ply, by: 'ja'|'souper', played, expected: [{label, lesson}], lesson, lessons }
  * ply = číslo půltahu od 1 (u odbočky tah, který odbočil). lesson = {id, title} | null (víc lekcí najednou).
  */
 export function findDeviation(lessons, { fens, uci, sanEn, myColor }) {
@@ -77,6 +77,7 @@ export function findDeviation(lessons, { fens, uci, sanEn, myColor }) {
       played: moveLabel(fens[i], sanEn[i]),
       expected,
       lesson: asLesson(current),
+      lessons: [...current].map(([id, title]) => ({ id, title })),
     };
   }
   return { status: 'podle-planu', ply: uci.length, reason: 'konec-partie', lesson: single(current) ? { id: single(current)[0], title: single(current)[1] } : null };

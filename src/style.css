@@ -143,3 +143,5 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .km-chyba { background: var(--chyba); }
 .km-hruba { background: var(--hruba); }
 .moves.moves-list { color: var(--text); }
+.moves.moves-list { position: relative; max-height: 8.5em; overflow-y: auto; padding: 4px 2px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
+.pair { white-space: nowrap; display: inline-block; }

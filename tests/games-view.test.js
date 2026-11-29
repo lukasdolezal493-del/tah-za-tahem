@@ -81,3 +81,11 @@ test('box partie: soupeř odbočil bez lekce, klíčové okamžiky s kým a zná
   expect(renderGameBox({ ...game, moments: null }, 0, () => '')).toContain('data-action="scan"');
   void fen;
 });
+
+test('box: soupeř odbočil z více lekcí najednou', () => {
+  const d = { status: 'odbocka', ply: 3, by: 'souper', played: '2. e3', expected: [{ label: '2. c4', lesson: { id: 'odmitnuty-damsky-gambit', title: 'ODG' } }], lesson: null, lessons: [{ id: 'odmitnuty-damsky-gambit', title: 'ODG' }, { id: 'proti-londynskemu', title: 'Londýn' }] };
+  const html = renderGameBox({ title: 'T', myColor: 'b', deviation: d, moments: [] }, 0, () => '');
+  expect(html).toContain('Soupeř odbočil z tvých lekcí');
+  expect(html).not.toContain('lekci zatím nemáme');
+  expect(html).toContain('href="#lekce/proti-londynskemu"');
+});
