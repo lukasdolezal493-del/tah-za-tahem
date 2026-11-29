@@ -41,7 +41,7 @@ export function renderGamesPage({ nick = '', games = [], loading = false, error 
     <form class="nick-form" data-form="nick">
       <label for="nick">Tvoje přezdívka na chess.com</label>
       <div class="nick-row">
-        <input id="nick" name="nick" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(nick)}" placeholder="např. lukasdolezal88">
+        <input id="nick" name="nick" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(nick)}">
         <button type="submit" class="btn btn-primary"${loading ? ' disabled' : ''}>Načíst partie</button>
       </div>
     </form>
