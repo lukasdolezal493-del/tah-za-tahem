@@ -1,6 +1,11 @@
+import { GENERAL_PRINCIPLES } from '../lessons/slots.js';
+
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const PRINCIPLES = 'Dál hraj podle zásad: vyvíjej jezdce a střelce, obsaď střed, udělej rošádu a nehýbej zbytečně dámou.';
+const PRINCIPLES_LINE = `Obecně: ${GENERAL_PRINCIPLES.join(' ')}`;
+/** Záchranný plán: konkrétní body + obecné zásady. */
+const planHtml = (fb) => (fb?.length ? `<p class="fb-title">Co teď:</p><ul class="fallback">${fb.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '') + `<p class="hint">${esc(PRINCIPLES_LINE)}</p>`;
+const shareText = (d) => (d.share !== undefined ? ` (hraje to ${Math.round(d.share * 100)} % soupeřů tvé úrovně)` : '');
 const GRADE = { chyba: 'chyba', hruba: 'hrubá chyba' };
 
 /** „14. Jxe5“ / „14… Jxe5“ podle pozice před tahem (česká SAN). */
@@ -14,7 +19,8 @@ const lessonLink = (l) => `<a href="#lekce/${esc(l.id)}">${esc(l.title)}</a>`;
 
 function renderPlan(d, idx) {
   if (!d) return '';
-  if (d.status === 'bez-lekce') return '<p>Pro tuhle barvu zatím lekce nemáme.</p>';
+  if (d.status === 'bez-lekce') return '<p>Pro tuhle barvu zatím lekce nemáš.</p>' + planHtml(d.fallback);
+  if (d.status === 'mimo-repertoar') return `<p>Tohle zahájení (${esc(d.slot.title)}) nemáš v repertoáru. Můžeš si ho přidat v <a href="#repertoar">Můj repertoár</a>.</p>` + planHtml([]);
   if (d.status === 'jina-pozice') return '<p>Partie nezačíná ze základního postavení, takže ji s lekcemi neporovnávám.</p>';
   if (d.status === 'podle-planu') {
     const where = d.lesson ? ` ${lessonLink(d.lesson)}` : '';
@@ -28,12 +34,12 @@ function renderPlan(d, idx) {
   }
   const plain = d.expected.map((e) => `<strong>${esc(e.label)}</strong>`).join(', ').replace(/, ([^,]*)$/, ' nebo $1');
   if (!d.lesson && d.lessons?.length > 1) {
-    return `<p>Soupeř odbočil z tvých lekcí (${d.lessons.map(lessonLink).join(', ')}) tahem ${goto(d.ply, d.played, idx)}. V lekcích se tu hraje ${plain}.</p><p>${PRINCIPLES}</p>`;
+    return `<p>Soupeř odbočil z tvých lekcí (${d.lessons.map(lessonLink).join(', ')}) tahem ${goto(d.ply, d.played, idx)}${shareText(d)}. V lekcích se tu hraje ${plain}.</p>` + planHtml(d.fallback);
   }
   if (!d.lesson) {
-    return `<p>Soupeř zahrál ${goto(d.ply, d.played, idx)} — na tohle zahájení lekci zatím nemáme.</p><p>${PRINCIPLES}</p>`;
+    return `<p>Soupeř zahrál ${goto(d.ply, d.played, idx)}${shareText(d)} — na tohle zahájení lekci zatím nemáme.</p>` + planHtml(d.fallback);
   }
-  return `<p>Soupeř odbočil z lekce ${lessonLink(d.lesson)} tahem ${goto(d.ply, d.played, idx)}. V lekci hraje ${exp}.</p><p>${PRINCIPLES}</p>`;
+  return `<p>Soupeř odbočil z lekce ${lessonLink(d.lesson)} tahem ${goto(d.ply, d.played, idx)}${shareText(d)}. V lekci hraje ${exp}.</p>` + planHtml(d.fallback);
 }
 
 function renderMoments(g, idx, sanAt) {

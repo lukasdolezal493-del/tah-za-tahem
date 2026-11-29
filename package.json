@@ -12,7 +12,9 @@
     "test": "vitest run",
     "postinstall": "node scripts/copy-stockfish.mjs",
     "openings": "node scripts/build-openings.mjs",
-    "verify-lessons": "node scripts/verify-lessons.mjs"
+    "verify-lessons": "node scripts/verify-lessons.mjs",
+    "tree-stats": "node scripts/tree-stats.mjs",
+    "coverage": "node scripts/coverage.mjs"
   },
   "keywords": [],
   "author": "",

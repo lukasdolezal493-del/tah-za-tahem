@@ -4,6 +4,7 @@ import { LESSONS, getLesson } from '../src/lessons/index.js';
 
 const sample = () => ({
   id: 'vzor', title: 'Vzor', group: 'bile', color: 'w', intro: 'Úvod.', plan: ['Bod.'],
+  slot: 'bile-e5', option: 'skotska', fallback: ['Jedna.', 'Dvě.'],
   lines: [{ id: 'h', type: 'hlavni', name: 'Hlavní', moves: 'e4 e5 Nf3 Nc6 d4 exd4 Nxd4', comments: { 5: 'Komentář.' } }],
 });
 

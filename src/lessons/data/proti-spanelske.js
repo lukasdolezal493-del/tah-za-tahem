@@ -10,12 +10,19 @@ export default {
     "Když bílý vymění Sxc6, ber dxc6 — tvoji střelci mají volné cesty.",
     "Po výměně na c6 nemůže bílý brát e5 zadarmo: Dd4 vrací pěšce."
   ],
+  "slot": "cerne-e4",
+  "option": "e5",
+  "fallback": [
+    "Když bílý nevymění na c6 ani neustoupí, hraj Jf6, Se7, rošáda a b5 až ve chvíli, kdy to nic nestojí.",
+    "Po výměně Sxc6 dxc6 kryj e5 tahem f6 jen v nouzi, raději Dd6 nebo Sd6.",
+    "Neber pěšce e4, pokud po něm bílý může hrát Ve1 s vazbou."
+  ],
   "lines": [
     {
       "id": "hlavni",
       "type": "hlavni",
       "name": "Hlavní linie: uzavřená španělská",
-      "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Na5",
+      "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Na5 Bc2 c5",
       "comments": {
         "6": "Ptáš se střelce.",
         "8": "Vyvíjíš a útočíš na e4.",
@@ -23,7 +30,8 @@ export default {
         "12": "Teď b5 — střelec musí ustoupit.",
         "14": "d6 drží e5.",
         "16": "Rošáda.",
-        "18": "Jezdec napadá střelce b3."
+        "18": "Jezdec napadá střelce b3.",
+        "20": "Zabíráš prostor na dámském křídle a hlídáš pole d4. Jezdec a5 se pak může vrátit přes c6 nebo jít na c4."
       }
     },
     {

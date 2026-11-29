@@ -1,6 +1,7 @@
 import { parseLine } from '../lessons/schema.js';
 import { toEpd } from '../openings/lookup.js';
 import { toCzechSan } from '../chess/notation.js';
+import { SLOTS, slotForMoves } from '../lessons/slots.js';
 
 /**
  * Strom repertoáru: pozice (EPD) → tahy, které v ní lekce hrají.
@@ -45,7 +46,7 @@ const single = (lessons) => (lessons.size === 1 ? [...lessons][0] : null);
  *  - { status: 'odbocka', ply, by: 'ja'|'souper', played, expected: [{label, lesson}], lesson, lessons }
  * ply = číslo půltahu od 1 (u odbočky tah, který odbočil). lesson = {id, title} | null (víc lekcí najednou).
  */
-export function findDeviation(lessons, { fens, uci, sanEn, myColor }) {
+function walk(lessons, { fens, uci, sanEn, myColor }) {
   const rep = buildRepertoire(lessons);
   let current = new Map();
   for (let i = 0; i < uci.length; i++) {
@@ -83,4 +84,28 @@ export function findDeviation(lessons, { fens, uci, sanEn, myColor }) {
     };
   }
   return { status: 'podle-planu', ply: uci.length, reason: 'konec-partie', lesson: single(current) ? { id: single(current)[0], title: single(current)[1] } : null };
+}
+
+/**
+ * Kde partie opustila vybraný repertoár. `lessons` = vybrané lekce barvy, kterou hrál hráč.
+ * Navíc proti walk(): { status: 'mimo-repertoar', slot } pro slot, který hráč nehraje;
+ * u odbočky soupeře `share` (podíl tahu podle lichess) a `fallback` (záchranný plán:
+ * lekce → možnost → zbytkový slot). `choice` chybí = všechny sloty vybrané.
+ */
+export function findDeviation(lessons, game, { stats = {}, slots = SLOTS, choice = null } = {}) {
+  const slot = slotForMoves(game.sanEn, game.myColor);
+  if (choice && slot?.options.length && choice[slot.id] === null) {
+    return { status: 'mimo-repertoar', slot: { id: slot.id, title: slot.title } };
+  }
+  const d = walk(lessons, game);
+  const optionId = slot?.options.length ? (choice?.[slot.id] ?? slot.options[0].id) : null;
+  const option = slot?.options.find((o) => o.id === optionId);
+  const own = d.lesson && lessons.find((l) => l.id === d.lesson.id);
+  const fallback = own?.fallback ?? option?.fallback ?? slot?.fallback ?? slots.find((x) => x.color === game.myColor && !x.options.length)?.fallback ?? [];
+  if (d.status === 'odbocka' && d.by === 'souper') {
+    const share = stats[toEpd(game.fens[d.ply - 1])]?.moves?.[game.uci[d.ply - 1]];
+    return share === undefined ? { ...d, fallback } : { ...d, share, fallback };
+  }
+  if (d.status === 'bez-lekce') return { ...d, fallback };
+  return d;
 }

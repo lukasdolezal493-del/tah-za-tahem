@@ -10,19 +10,28 @@ export default {
     "Pak Jge7 (ne Jf6, tam stojí dáma), rošáda a Sb6.",
     "Pozor, když bílý zahraje Se3: tvůj střelec c5 nemá ochranu a před bílým střelcem ho zakrývá jen bílý jezdec d4. Kdybys hrál Jf6, po Jxc6 by bílý střelec vzal c5 — proto hraj Df6."
   ],
+  "slot": "cerne-e4",
+  "option": "e5",
+  "fallback": [
+    "Když bílý nebere na d4 jezdcem (třeba 4. Sc4 nebo 4. c3), vyvíjej Jf6, Sc5 nebo Sb4 a rošáda.",
+    "Útoč na jezdce d4 (Sc5, Df6) jen tehdy, když ti za to nehrozí nic na c5.",
+    "Proti brzké dámě na d4 vyvíjej s útokem na ni (Jc6, Jf6)."
+  ],
   "lines": [
     {
       "id": "hlavni",
       "type": "hlavni",
       "name": "Hlavní linie: 5. Se3 Df6",
-      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Qf6 c3 Nge7 Bc4 O-O O-O Bb6",
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Qf6 c3 Nge7 Bc4 O-O O-O Bb6 Nxc6 Qxc6 Bxb6 Qxc4",
       "comments": {
         "6": "Bereš.",
         "8": "Útok na jezdce d4.",
         "10": "Druhý útok na d4.",
         "12": "Jezdec na e7, protože na f6 stojí dáma.",
         "14": "Rošáda.",
-        "16": "Střelec předem ustoupí na b6, kde je v bezpečí."
+        "16": "Střelec předem ustoupí na b6, kde je v bezpečí.",
+        "18": "Bereš dámou — dáma teď napadá střelce c4.",
+        "20": "Místo braní na b6 bereš střelce c4 — nikdo ho nekryl. Materiál je vyrovnaný a bílý střelec b6 je napadený pěšci a7 i c7, musí uhnout."
       }
     },
     {

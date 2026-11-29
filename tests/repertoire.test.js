@@ -62,7 +62,7 @@ test('past z lekce zahraná soupeřem je pořád v plánu', () => {
 });
 
 test('žádné lekce pro barvu → bez lekce', () => {
-  expect(findDeviation([], { ...game('e4 e5'), myColor: 'w' })).toEqual({ status: 'bez-lekce' });
+  expect(findDeviation([], { ...game('e4 e5'), myColor: 'w' })).toMatchObject({ status: 'bez-lekce', fallback: expect.any(Array) });
 });
 
 test('soupeř odbočí, když jsou ve hře dvě lekce → seznam lekcí', () => {
@@ -82,3 +82,42 @@ test('partie z vlastní pozice (FEN) → jiná pozice, ne „nemáme lekce“', 
   const fen = '8/P7/8/8/8/8/8/k6K w - - 0 1';
   expect(findDeviation(white, { fens: [fen, '8/8/8/8/8/8/8/k6K b - - 0 1'], uci: ['a7a8q'], sanEn: ['a8=Q'], myColor: 'w' })).toEqual({ status: 'jina-pozice' });
 });
+
+// --- Task 4: výběr repertoáru, četnost a záchranný plán ---
+import { SLOTS, GENERAL_PRINCIPLES } from '../src/lessons/slots.js';
+import { defaultChoice } from '../src/repertoire/choice.js';
+import { toEpd } from '../src/openings/lookup.js';
+
+const optFallback = (slot, opt) => SLOTS.find((s) => s.id === slot).options.find((o) => o.id === opt).fallback;
+
+test('soupeř 2. Jc3 proti 1… e5 (sdílená pozice) → plán možnosti 1… e5', () => {
+  const r = findDeviation(black, { ...game('e4 e5 Nc3 Nf6'), myColor: 'b' });
+  expect(r).toMatchObject({ status: 'odbocka', by: 'souper', lesson: null });
+  expect(r.fallback).toEqual(optFallback('cerne-e4', 'e5'));
+});
+
+test('soupeř 1. c4 → plán zbytkového slotu za černé', () => {
+  const r = findDeviation(black, { ...game('c4 e5 Nc3 Nf6'), myColor: 'b' });
+  expect(r.fallback).toEqual(SLOTS.find((s) => s.id === 'cerne-ostatni').fallback);
+});
+
+test('odbočka soupeře v konkrétní lekci → plán té lekce', () => {
+  const r = findDeviation(white, { ...game('e4 e5 Nf3 Nc6 d4 Bb4 c3'), myColor: 'w' });
+  expect(r.lesson.id).toBe('skotska');
+  expect(r.fallback).toEqual(white.find((l) => l.id === 'skotska').fallback);
+});
+
+test('slot, který hráč nehraje → mimo repertoár', () => {
+  const choice = { ...defaultChoice(), 'cerne-d4': null };
+  const r = findDeviation(black.filter((l) => l.slot !== 'cerne-d4'), { ...game('d4 d5 c4 e6'), myColor: 'b' }, { choice });
+  expect(r).toMatchObject({ status: 'mimo-repertoar', slot: { id: 'cerne-d4' } });
+});
+
+test('četnost tahu soupeře ze statistik', () => {
+  const g = game('e4 e5 Nc3 Nf6');
+  const stats = { [toEpd(g.fens[2])]: { total: 100, moves: { b1c3: 0.12 } } };
+  expect(findDeviation(black, { ...g, myColor: 'b' }, { stats }).share).toBe(0.12);
+  expect(findDeviation(black, { ...g, myColor: 'b' }).share).toBeUndefined();
+});
+
+test('obecné zásady existují', () => expect(GENERAL_PRINCIPLES.length).toBeGreaterThanOrEqual(3));

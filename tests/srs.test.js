@@ -76,3 +76,60 @@ describe('úložiště — odolnost', () => {
     expect(p.c).toBeUndefined();
   });
 });
+
+// --- dril vážený četností ---
+import { lineWeight } from '../src/drill/srs.js';
+import { parseLine } from '../src/lessons/schema.js';
+import { toEpd } from '../src/openings/lookup.js';
+import { getLesson } from '../src/lessons/index.js';
+
+test('pickNext: nehrané linie losuje podle váhy', () => {
+  const w = { a: 0.9, b: 0.1 };
+  expect(pickNext({}, ['a', 'b'], 0, { weights: w, rand: () => 0.5 })).toBe('a');
+  expect(pickNext({}, ['a', 'b'], 0, { weights: w, rand: () => 0.95 })).toBe('b');
+});
+
+test('pickNext: splatné a nehrané dohromady, nesplatné ne', () => {
+  const p = { a: { box: 2, due: 100 }, b: { box: 1, due: 5 } };
+  expect(pickNext(p, ['a', 'b', 'c'], 10, { weights: { a: 1, b: 0.5, c: 0.5 }, rand: () => 0.99 })).toBe('c');
+  expect(pickNext(p, ['a', 'b', 'c'], 10, { weights: { a: 1, b: 0.5, c: 0.5 }, rand: () => 0 })).toBe('b');
+  // nic splatného → nejbližší termín
+  expect(pickNext(p, ['a', 'b'], 1, { weights: { a: 1, b: 1 }, rand: () => 0 })).toBe('b');
+});
+
+test('lineWeight: součin podílů tahů soupeře (bez prvního) do místa odbočení, chybějící = 1, minimum 0,02', () => {
+  const lesson = { ...getLesson('skotska'), lines: [{ id: 'm', type: 'hlavni', moves: 'e4 e5 Nf3 Nc6' }] };
+  const line = { id: 'x', type: 'vetev', moves: 'e4 e5 Nf3 Nf6 Nxe5 d6' };
+  const p = parseLine(line.moves);
+  expect(lineWeight(lesson, line, {})).toBe(1);
+  const stats = { [toEpd(p.fens[1])]: { moves: { e7e5: 0.5 } }, [toEpd(p.fens[3])]: { moves: { g8f6: 0.3 } }, [toEpd(p.fens[5])]: { moves: { d7d6: 0.5 } } };
+  // linie se od lekce odděluje tahem 2… Jf6 (index 3) — d6 za odbočkou se už nepočítá
+  expect(lineWeight(lesson, line, stats)).toBeCloseTo(0.3);
+  expect(lineWeight({ ...lesson, lines: [] }, line, stats)).toBe(1); // bez sourozenců: odbočka hned na začátku
+  const rare = { [toEpd(p.fens[3])]: { moves: { g8f6: 0.001 } } };
+  expect(lineWeight(lesson, line, rare)).toBe(0.02);
+});
+
+test('starý pokrok se dál počítá do zvládnutí lekce', () => {
+  expect(lessonMastery({ 'skotska:hlavni': { box: 5, due: 0 } }, ['skotska:hlavni', 'skotska:nova'])).toBe(50);
+});
+
+import STATS from '../src/lessons/stats.json';
+import { LESSONS } from '../src/lessons/index.js';
+
+test('lineWeight: hlavní linie má aspoň takovou váhu jako kterákoli větev lekce', () => {
+  for (const lesson of LESSONS) {
+    const main = lesson.lines.find((l) => l.type === 'hlavni');
+    const wMain = lineWeight(lesson, main, STATS);
+    for (const l of lesson.lines.filter((x) => x.type === 'vetev')) {
+      expect(wMain, `${lesson.id}/${l.id}`).toBeGreaterThanOrEqual(lineWeight(lesson, l, STATS) - 1e-9);
+    }
+  }
+});
+
+test('pickNext: chybně zahraná linie (box 0) má přednost před častou nehranou', () => {
+  const p = { a: { box: 0, due: 0 } };
+  const w = { a: 0.1, b: 0.5 };
+  // a: 0,1 × 6 = 0,6 ; b: 0,5 → a vyhrává víc než polovinu losů
+  expect(pickNext(p, ['a', 'b'], 10, { weights: w, rand: () => 0.5 })).toBe('a');
+});

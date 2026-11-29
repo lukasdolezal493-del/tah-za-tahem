@@ -13,5 +13,6 @@ export function renderNav(active) {
 /** '#lekce/skotska' → { view: 'lekce', id: 'skotska' } */
 export function parseHash(hash) {
   const [view, id] = String(hash || '').replace(/^#/, '').split('/');
-  return { view: TABS.some((t) => t.id === view) ? view : 'rozbor', id: id || null };
+  const known = TABS.some((t) => t.id === view) || view === 'repertoar';
+  return { view: known ? view : 'rozbor', id: id || null };
 }

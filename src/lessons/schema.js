@@ -1,6 +1,7 @@
 import { Chess } from 'chess.js';
+import { getOption } from './slots.js';
 
-const TYPES = new Set(['hlavni', 'odbocka', 'past']);
+const TYPES = new Set(['hlavni', 'odbocka', 'past', 'vetev']);
 const GROUPS = new Set(['bile', 'cerne-e4', 'cerne-d4']);
 const MIN_PLIES = 6;
 
@@ -35,6 +36,9 @@ export function validateLesson(lesson) {
   if (!GROUPS.has(lesson.group)) errs.push(`neznámá skupina ${lesson.group}`);
   if (lesson.color !== 'w' && lesson.color !== 'b') errs.push('barva musí být w nebo b');
   if (!lesson.lines.some((l) => l.type === 'hlavni')) errs.push('chybí hlavní linie');
+  if (!getOption(lesson.slot, lesson.option)) errs.push(`neznámý slot/možnost ${lesson.slot}/${lesson.option}`);
+  const fb = lesson.fallback;
+  if (!Array.isArray(fb) || fb.length < 2 || fb.length > 4 || fb.some((x) => typeof x !== 'string' || !x.trim())) errs.push('fallback musí mít 2–4 neprázdné body');
   const ids = new Set();
   for (const line of lesson.lines) {
     const where = `linie ${line.id}`;

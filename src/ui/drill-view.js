@@ -1,5 +1,5 @@
 import { createDrill } from '../drill/drill.js';
-import { loadProgress, saveProgress, recordResult, pickNext, lessonMastery } from '../drill/srs.js';
+import { loadProgress, saveProgress, recordResult, pickNext, lessonMastery, lineWeight } from '../drill/srs.js';
 import { createBoard } from './board.js';
 import { lineKeys } from './lessons-view.js';
 import { describeSan } from '../chess/notation.js';
@@ -42,7 +42,9 @@ export function renderDrillPanel({ lessonTitle, lineName, lineType, color, statu
 }
 
 /** Spustí dril lekce v kontejneru. */
-export function mountDrill(container, lesson) {
+export function mountDrill(container, lesson, stats = {}) {
+  // častá odpověď soupeře se trénuje častěji
+  const weights = Object.fromEntries(lesson.lines.map((l) => [`${lesson.id}:${l.id}`, lineWeight(lesson, l, stats)]));
   let progress = loadProgress();
   let drill;
   let line;
@@ -99,7 +101,7 @@ export function mountDrill(container, lesson) {
   }
 
   function start() {
-    const key = pickNext(progress, lineKeys(lesson));
+    const key = pickNext(progress, lineKeys(lesson), Date.now(), { weights });
     line = lesson.lines.find((l) => `${lesson.id}:${l.id}` === key);
     drill = createDrill(lesson, line);
     feedback = null;

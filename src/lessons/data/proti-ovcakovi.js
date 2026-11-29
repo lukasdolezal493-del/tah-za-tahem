@@ -10,12 +10,19 @@ export default {
     "Pak Jf6 (zablokuje dámě cestu na f7) a Sg7, potom rošáda.",
     "Nikdy nehraj Jf6 dřív, než zablokuješ útok na f7 — po Dxf7 je mat!"
   ],
+  "slot": "cerne-e4",
+  "option": "e5",
+  "fallback": [
+    "Proti brzké dámě (Dh5, Df3) vždycky nejdřív zkontroluj f7.",
+    "Kryj e5 jezdcem, f7 tahy g6 nebo De7, a pak vyvíjej s útokem na dámu.",
+    "Nebraň se dámou — vyvíjej figury a dáma bílého bude muset ustupovat."
+  ],
   "lines": [
     {
       "id": "hlavni",
       "type": "hlavni",
       "name": "Hlavní linie: 2. Dh5 Jc6 3. Sc4 g6",
-      "moves": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6 Ne2 Bg7",
+      "moves": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6 Ne2 Bg7 d3 d6 h3 Na5 Bb3 O-O O-O c6 Nbc3 b5",
       "comments": {
         "3": "Výpad dámou — hrozí Dxe5+ a později Dxf7.",
         "4": "Kryješ pěšce e5.",
@@ -23,7 +30,12 @@ export default {
         "6": "g6 vyhání dámu a zavírá jí cestu k f7.",
         "7": "Dáma se vrací na f3 — zase míří na f7.",
         "8": "Jezdec f6 stojí dámě v cestě — na f7 už nedosáhne.",
-        "10": "Střelec na g7 a pak rošáda. Bílá dáma stojí zbytečně venku."
+        "10": "Střelec na g7 a pak rošáda. Bílá dáma stojí zbytečně venku.",
+        "12": "Kryješ e5 a otevíráš cestu střelci c8.",
+        "14": "Jezdec napadá střelce c4 — chceš ho vyměnit, je to bílá útočná figura.",
+        "16": "Střelec uhnul na b3. Ty rošáda — král v bezpečí.",
+        "18": "Pěšec c6 hlídá pole d5 a připravuje d5 — otevřeš střed.",
+        "20": "Zabíráš prostor na dámském křídle. Máš pohodlnou pozici."
       }
     },
     {
@@ -72,6 +84,17 @@ export default {
         "11": "Bílý bere na f7 se šachem…",
         "12": "Král jde na e7 — neboj, je v bezpečí.",
         "14": "b5! Vyháníš dámu a střelec f7 brzy padne."
+      }
+    },
+    {
+      "id": "vetev-1",
+      "type": "vetev",
+      "name": "Větev: 3. Jf3",
+      "moves": "e4 e5 Bc4 Nc6 Nf3 Bc5 c3 Nf6 d3 d6",
+      "comments": {
+        "6": "Bílý nehraje na rychlý mat, ale normálně vyvíjí — pozice je stejná jako v italské hře. Hraj Sc5 a dál podle lekce Proti italské.",
+        "8": "Vyvíjíš jezdce a napadáš pěšce e4.",
+        "10": "Kryješ e5 a otevíráš cestu střelci c8. Teď jsi v hlavní linii italské."
       }
     }
   ]

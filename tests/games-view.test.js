@@ -89,3 +89,13 @@ test('box: soupeř odbočil z více lekcí najednou', () => {
   expect(html).not.toContain('lekci zatím nemáme');
   expect(html).toContain('href="#lekce/proti-londynskemu"');
 });
+
+test('box: četnost a záchranný plán u odbočky soupeře, mimo repertoár', () => {
+  const d = { status: 'odbocka', ply: 3, by: 'souper', played: '2. Jc3', expected: [], lesson: null, lessons: [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }], share: 0.12, fallback: ['Plán jedna.', 'Plán dva.'] };
+  const html = renderGameBox({ title: 'T', myColor: 'b', deviation: d, moments: [] }, 0, () => '');
+  expect(html).toContain('hraje to 12 % soupeřů tvé úrovně');
+  expect(html).toContain('<li>Plán jedna.</li>');
+  const m = renderGameBox({ title: 'T', myColor: 'b', deviation: { status: 'mimo-repertoar', slot: { id: 'cerne-d4', title: 'Za černé proti 1. d4' } }, moments: [] }, 0, () => '');
+  expect(m).toContain('nemáš v repertoáru');
+  expect(m).toContain('href="#repertoar"');
+});

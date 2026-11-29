@@ -145,3 +145,13 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .moves.moves-list { color: var(--text); }
 .moves.moves-list { position: relative; max-height: 8.5em; overflow-y: auto; padding: 4px 2px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
 .pair { white-space: nowrap; display: inline-block; }
+.fb-title { font-weight: 600; margin: 8px 0 2px; }
+.fallback { margin: 0 0 6px; padding-left: 20px; line-height: 1.45; }
+/* --- část A: repertoár --- */
+.rep-slot { border: 1px solid var(--border); border-radius: 12px; background: var(--card); margin: 12px 0; padding: 8px 14px 10px; }
+.rep-slot legend { font-weight: 700; padding: 0 6px; }
+.rep-slot .hint { margin: 2px 0 6px; }
+.rep-opt { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.rep-none { color: var(--muted); }
+.share { margin: 6px 0; font-weight: 600; color: var(--accent); }
+.chip-vetev { border-color: var(--accent); }

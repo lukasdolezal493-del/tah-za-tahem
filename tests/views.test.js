@@ -23,7 +23,7 @@ describe('renderLessonList', () => {
     expect(html).toContain('Za černé proti 1. d4');
     expect(html).toContain('href="#lekce/skotska"');
     expect(html).toContain('Skotská hra');
-    expect(html).toMatch(/Skotská hra[\s\S]*?20 %/); // 1 z 5 linií na max
+    expect(html).toContain(Math.round(100 / getLesson('skotska').lines.length) + ' %'); // 1 linie skotské na max
   });
   test('prefix odkazu pro dril', () => {
     expect(renderLessonList(LESSONS, {}, '#dril/')).toContain('href="#dril/proti-italske"');

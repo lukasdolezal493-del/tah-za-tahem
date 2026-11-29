@@ -10,12 +10,19 @@ export default {
     "Pak Jf6, Sd6 a rošáda — vyvineš se rychle a bezpečně.",
     "Nedrž pěšce f4 za každou cenu, důležitější je vývoj."
   ],
+  "slot": "cerne-e4",
+  "option": "e5",
+  "fallback": [
+    "Když bílý po exf4 nehraje Jf3, stejně uvolni hru úderem d5.",
+    "Vyvíjej Jf6, Sd6, rošáda — pěšec f4 je bonus, ne povinnost.",
+    "Hlídej šach na h4 jen jako zbraň, ne jako plán: dámu vytahuj až po vývoji."
+  ],
   "lines": [
     {
       "id": "hlavni",
       "type": "hlavni",
       "name": "Hlavní linie: 3… d5",
-      "moves": "e4 e5 f4 exf4 Nf3 d5 exd5 Nf6 Bb5+ c6 dxc6 Nxc6 d4 Bd6 O-O O-O",
+      "moves": "e4 e5 f4 exf4 Nf3 d5 exd5 Nf6 Bb5+ c6 dxc6 Nxc6 d4 Bd6 O-O O-O Bxc6 bxc6 c3 Ba6",
       "comments": {
         "3": "Královský gambit.",
         "4": "Bereš.",
@@ -24,7 +31,9 @@ export default {
         "10": "Šach zakryješ pěšcem.",
         "12": "Ber jezdcem — vyvíjíš.",
         "14": "Střelec kryje pěšce f4.",
-        "16": "Rošáda — vývoj máš lepší."
+        "16": "Rošáda — vývoj máš lepší.",
+        "18": "Bereš pěšcem — otevřeš sloupec b pro věž a střelec c8 dostane cestu na a6.",
+        "20": "Střelec napadá věž f1 (cesta a6–f1 je volná). Máš dva střelce, bílý jen jednoho."
       }
     },
     {
