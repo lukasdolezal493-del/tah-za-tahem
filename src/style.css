@@ -82,6 +82,8 @@ body { margin: 0; }
 .lesson-play { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 .lesson-play .board { width: 100%; max-width: 560px; aspect-ratio: 1 / 1; margin: 0 auto; }
 .lesson-side { width: 100%; max-width: 560px; margin: 0 auto; }
+.lesson-nav { margin: 0 0 8px; }
+.lesson-nav .btn { flex: 1; font-size: 1.3rem; min-height: 52px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { min-height: 44px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); cursor: pointer; font-size: 0.9rem; }
 .chip.active { border-color: var(--accent); background: #eaf4ee; font-weight: 700; }

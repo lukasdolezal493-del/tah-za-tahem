@@ -61,17 +61,18 @@ export function renderLesson(lesson, { lineId, ply }, stats = {}) {
     <div class="lesson-play">
       <div id="lesson-board" class="board"></div>
       <div class="lesson-side">
-        <div class="chips">${lineButtons}</div>
+        <!-- šipky a komentář hned pod šachovnicí, ať se na mobilu nemusí rolovat -->
+        <div class="controls lesson-nav">
+          <button type="button" class="btn" data-action="lesson-prev" aria-label="Předchozí tah">◀</button>
+          <button type="button" class="btn btn-primary" data-action="lesson-next" aria-label="Další tah">▶</button>
+        </div>
+        <div class="comment">${comment ? esc(comment) : p === 0 ? 'Klikej na ▶ a sleduj tahy s komentářem.' : ''}</div>
+        ${share !== undefined ? `<p class="share">Tenhle tah hraje ${Math.round(share * 100)} % soupeřů tvé úrovně.</p>` : ''}
+        <p class="moves-list">${renderMoves(sanCz, p)}</p>
         <h3 class="line-name">${esc(line.name)}</h3>
         ${line.summary ? `<p class="summary">${esc(line.summary)}</p>` : ''}
-        <p class="moves-list">${renderMoves(sanCz, p)}</p>
-        ${share !== undefined ? `<p class="share">Tenhle tah hraje ${Math.round(share * 100)} % soupeřů tvé úrovně.</p>` : ''}
-        <div class="comment">${comment ? esc(comment) : p === 0 ? 'Klikej na ▶ a sleduj tahy s komentářem.' : ''}</div>
-        <div class="controls">
-          <button type="button" class="btn" data-action="lesson-prev">◀</button>
-          <button type="button" class="btn btn-primary" data-action="lesson-next">▶</button>
-          <a class="btn" href="#dril/${esc(lesson.id)}">Trénovat tuhle lekci</a>
-        </div>
+        <div class="chips">${lineButtons}</div>
+        <div class="controls"><a class="btn" href="#dril/${esc(lesson.id)}">Trénovat tuhle lekci</a></div>
       </div>
     </div>
     <h3>Když soupeř zahraje něco jiného</h3>
@@ -108,6 +109,8 @@ export function mountLesson(container, lesson, stats = {}) {
     else if (t.dataset.action === 'lesson-prev') st.ply = Math.max(0, st.ply - 1);
     else return;
     draw();
+    // nová linie: zpátky k šachovnici (bubliny jsou na mobilu až pod zápisem)
+    if (t.dataset.line) container.querySelector('#lesson-board')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
   };
   draw();
 }

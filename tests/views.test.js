@@ -97,3 +97,14 @@ describe('renderDrillPanel', () => {
     expect(renderDrillPanel({ ...base, feedback: { kind: 'ok', comment: 'Srdce <b>' } })).toContain('Srdce &lt;b&gt;');
   });
 });
+
+test('lekce: šipky ◀ ▶ a komentář jsou před zápisem tahů a bublinami linií (mobil bez rolování)', async () => {
+  const { renderLesson } = await import('../src/ui/lessons-view.js');
+  const { getLesson } = await import('../src/lessons/index.js');
+  const html = renderLesson(getLesson('skotska'), { lineId: 'hlavni', ply: 0 });
+  const at = (s) => html.indexOf(s);
+  expect(at('lesson-next')).toBeGreaterThan(at('lesson-board'));
+  expect(at('lesson-next')).toBeLessThan(at('class="comment"'));
+  expect(at('class="comment"')).toBeLessThan(at('moves-list'));
+  expect(at('moves-list')).toBeLessThan(at('class="chips"'));
+});
