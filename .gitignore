@@ -7,3 +7,6 @@ public/cm/
 docs/
 .cache/
 handoff.md
+
+# jednorázové pomocné skripty (jen lokálně)
+scripts/_*.mjs
