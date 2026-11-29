@@ -96,9 +96,9 @@ test('otevřená partie: otočí šachovnici, ukáže odbočku z lekce a klikac�
   expect(root.querySelector('#moves .mv.current').textContent).toBe('d4');
 });
 
-test('Luky za bílé hraje 2. d4 → „Tady jsi opustil plán“, klik skočí na tah', () => {
+test('Luky za bílé hraje 2. Jc3 → „Tady jsi opustil plán“, klik skočí na tah', () => {
   const root = document.createElement('div');
-  openGame(root, '1. e4 e5 2. d4 exd4 3. Qxd4 Nc6');
+  openGame(root, '1. e4 e5 2. Nc3 Nf6 3. f4 d5');
   const box = root.querySelector('#game');
   expect(box.textContent).toContain('Tady jsi opustil plán');
   expect(box.textContent).toContain('2. Jf3');

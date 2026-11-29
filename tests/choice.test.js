@@ -6,23 +6,42 @@ import { validateLesson } from '../src/lessons/schema.js';
 
 const mem = (init) => { const m = { ...init }; return { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = v; }, m }; };
 
-test('výchozí výběr: v každém slotu s možnostmi první možnost, zbytkové sloty ne', () => {
+test('výchozí výběr: v každém slotu s možnostmi všechny možnosti, zbytkové sloty ne', () => {
   const d = defaultChoice();
-  expect(d['bile-e5']).toBe('skotska');
-  expect(d['cerne-d4']).toBe('d5');
+  expect(d['bile-e5']).toContain('skotska');
+  expect(d['bile-e5']).toHaveLength(SLOTS.find((s) => s.id === 'bile-e5').options.length);
+  expect(d['cerne-d4']).toEqual(['d5']);
   expect('bile-ostatni' in d).toBe(false);
+});
+
+test('starý formát (řetězec / null) se převede, ostatní sloty výchozí', () => {
+  const s = mem({ [CHOICE_KEY]: JSON.stringify({ 'bile-e5': 'skotska', 'cerne-e4': null }) });
+  const { choice, saved } = loadChoice(s);
+  expect(saved).toBe(true);
+  expect(choice['bile-e5']).toEqual(['skotska']);
+  expect(choice['cerne-e4']).toEqual([]);
+  expect(choice['cerne-d4']).toEqual(['d5']);
+});
+
+test('pole: neplatné id se zahodí, duplicity pryč, jen neplatné → výchozí, prázdné zůstane', () => {
+  const s = mem({ [CHOICE_KEY]: JSON.stringify({ 'bile-e5': ['skotska', 'nic', 'skotska'], 'bile-c5': ['nic'], 'cerne-d4': [], 'bile-e6': 5 }) });
+  const { choice } = loadChoice(s);
+  expect(choice['bile-e5']).toEqual(['skotska']);
+  expect(choice['bile-c5']).toEqual(['c3']);
+  expect(choice['cerne-d4']).toEqual([]);
+  expect(choice['bile-e6']).toEqual(['e5']);
 });
 
 test('nic uloženo → výchozí, saved=false', () => {
   expect(loadChoice(mem({}))).toEqual({ choice: defaultChoice(), saved: false });
 });
 
-test('neplatné hodnoty → výchozí pro slot, neznámý slot zahozen, null zůstane', () => {
+test('neplatné hodnoty → výchozí pro slot, neznámý slot zahozen, null = nehraju', () => {
   const s = mem({ [CHOICE_KEY]: JSON.stringify({ 'bile-e5': 'neexistuje', foo: 1, 'cerne-d4': null }) });
   const { choice, saved } = loadChoice(s);
   expect(saved).toBe(true);
-  expect(choice['bile-e5']).toBe('skotska');
-  expect(choice['cerne-d4']).toBeNull();
+  expect(choice['bile-e5']).toEqual(defaultChoice()['bile-e5']);
+  expect(choice['cerne-d4']).toEqual([]);
   expect('foo' in choice).toBe(false);
 });
 
@@ -33,7 +52,7 @@ test('poškozená data → výchozí', () => {
 
 test('uložení a výběr lekcí', () => {
   const s = mem({});
-  saveChoice({ ...defaultChoice(), 'cerne-e4': null }, s);
+  saveChoice({ ...defaultChoice(), 'cerne-e4': [] }, s);
   const { choice } = loadChoice(s);
   const sel = selectedLessons(LESSONS, choice);
   expect(sel.some((l) => l.slot === 'cerne-e4')).toBe(false);

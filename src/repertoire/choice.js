@@ -13,14 +13,15 @@ const defaultStorage = () => {
 /** Sloty, ve kterých se dá vybírat (zbytkové nemají možnosti). */
 export const choosableSlots = () => SLOTS.filter((s) => s.options.length);
 
-/** Výchozí výběr: v každém slotu první možnost. */
+/** Výchozí výběr: v každém slotu všechny možnosti. */
 export function defaultChoice() {
-  return Object.fromEntries(choosableSlots().map((s) => [s.id, s.options[0].id]));
+  return Object.fromEntries(choosableSlots().map((s) => [s.id, s.options.map((o) => o.id)]));
 }
 
 /**
- * Načte výběr. Neplatné / chybějící sloty dostanou výchozí možnost, null („nehraju“) zůstává.
- * @returns {{ choice: Record<string, string|null>, saved: boolean }}
+ * Načte výběr: { [slotId]: optionId[] }, prázdné pole = slot nehraju.
+ * Starý formát (řetězec / null) se převede. Neplatné id se zahodí; slot bez platné hodnoty dostane výchozí.
+ * @returns {{ choice: Record<string, string[]>, saved: boolean }}
  */
 export function loadChoice(storage = defaultStorage()) {
   const choice = defaultChoice();
@@ -33,9 +34,12 @@ export function loadChoice(storage = defaultStorage()) {
   const saved = !!raw && typeof raw === 'object' && !Array.isArray(raw);
   if (saved) {
     for (const s of choosableSlots()) {
-      const v = raw[s.id];
-      if (v === null) choice[s.id] = null;
-      else if (typeof v === 'string' && getOption(s.id, v)) choice[s.id] = v;
+      let v = raw[s.id];
+      if (v === null) v = [];
+      else if (typeof v === 'string') v = [v];
+      if (!Array.isArray(v)) continue;
+      const ok = [...new Set(v.filter((id) => typeof id === 'string' && getOption(s.id, id)))];
+      if (ok.length || !v.length) choice[s.id] = ok;
     }
   }
   return { choice, saved };
@@ -51,5 +55,5 @@ export function saveChoice(choice, storage = defaultStorage()) {
 
 /** Lekce, které patří k vybraným možnostem. */
 export function selectedLessons(lessons, choice) {
-  return lessons.filter((l) => choice[l.slot] && choice[l.slot] === l.option);
+  return lessons.filter((l) => choice[l.slot]?.includes(l.option));
 }

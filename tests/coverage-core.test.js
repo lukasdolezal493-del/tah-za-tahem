@@ -3,7 +3,7 @@ import { coverageReport } from '../scripts/coverage-core.mjs';
 import { LESSONS } from '../src/lessons/index.js';
 
 const games = [
-  { myColor: 'w', pgn: '1. e4 e5 2. d4 exd4 3. Qxd4 Nc6 *' },
+  { myColor: 'w', pgn: '1. e4 e5 2. Nc3 Nf6 3. f4 d5 *' },
   { myColor: 'b', pgn: '1. e4 e5 2. d4 exd4 3. Qxd4 Nc6 *' },
   { myColor: 'b', pgn: '1. g4 e5 2. Bg2 d5 *' },
 ];
@@ -14,7 +14,7 @@ test('pokrytí: odbočky podle barvy a nejčastější místa odbočení', () =>
   expect(r.byColor.w).toMatchObject({ n: 1, inBook6: 0 });
   expect(r.byColor.b.n).toBe(2);
   expect(r.byColor.b.inBook6).toBe(1); // středová hra podle lekce až do konce partie
-  expect(r.topExits[0].key).toContain('2. d4');
+  expect(r.topExits[0].key).toContain('2. Jc3');
 });
 
 test('nečitelná partie se přeskočí', () => {

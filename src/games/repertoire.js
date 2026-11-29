@@ -90,15 +90,16 @@ function walk(lessons, { fens, uci, sanEn, myColor }) {
  * Kde partie opustila vybraný repertoár. `lessons` = vybrané lekce barvy, kterou hrál hráč.
  * Navíc proti walk(): { status: 'mimo-repertoar', slot } pro slot, který hráč nehraje;
  * u odbočky soupeře `share` (podíl tahu podle lichess) a `fallback` (záchranný plán:
- * lekce → možnost → zbytkový slot). `choice` chybí = všechny sloty vybrané.
+ * lekce → možnost lekce, ve které partie byla → první vybraná možnost → zbytkový slot). `choice` chybí = všechny sloty vybrané.
  */
 export function findDeviation(lessons, game, { stats = {}, slots = SLOTS, choice = null } = {}) {
   const slot = slotForMoves(game.sanEn, game.myColor);
-  if (choice && slot?.options.length && choice[slot.id] === null) {
+  if (choice && slot?.options.length && choice[slot.id]?.length === 0) {
     return { status: 'mimo-repertoar', slot: { id: slot.id, title: slot.title } };
   }
   const d = walk(lessons, game);
-  const optionId = slot?.options.length ? (choice?.[slot.id] ?? slot.options[0].id) : null;
+  const viaLesson = d.lessons?.length ? lessons.find((l) => l.id === d.lessons[0].id)?.option : null;
+  const optionId = slot?.options.length ? (viaLesson ?? choice?.[slot.id]?.[0] ?? slot.options[0].id) : null;
   const option = slot?.options.find((o) => o.id === optionId);
   const own = d.lesson && lessons.find((l) => l.id === d.lesson.id);
   const fallback = own?.fallback ?? option?.fallback ?? slot?.fallback ?? slots.find((x) => x.color === game.myColor && !x.options.length)?.fallback ?? [];

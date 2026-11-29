@@ -16,10 +16,33 @@ test('číslo tahu česky', () => {
   expect(moveLabel(g.fens[1], 'e5')).toBe('1… e5');
 });
 
-test('Luky za bílé zahraje 2. d4 místo 2. Jf3 → odbočil on, lekce Skotská', () => {
-  const r = findDeviation(white, { ...game('e4 e5 d4 exd4 Qxd4'), myColor: 'w' });
-  expect(r).toMatchObject({ status: 'odbocka', ply: 3, by: 'ja', played: '2. d4' });
-  expect(r.expected).toEqual([{ label: '2. Jf3', lesson: { id: 'skotska', title: 'Skotská hra' } }]);
+test('Luky za bílé zahraje 2. Jc3 → odbočil on, nabídne všechny tři cesty repertoáru', () => {
+  const r = findDeviation(white, { ...game('e4 e5 Nc3 Nf6 f4'), myColor: 'w' });
+  expect(r).toMatchObject({ status: 'odbocka', ply: 3, by: 'ja', played: '2. Jc3' });
+  expect(r.expected).toEqual([
+    { label: '2. Jf3', lesson: { id: 'skotska', title: 'Skotská hra' } },
+    { label: '2. d4', lesson: { id: 'stredova-hra', title: 'Středová hra' } },
+    { label: '2. Sc4', lesson: { id: 'strelcova-hra', title: 'Střelcová hra' } },
+  ]);
+});
+
+test('víc možností ve slotu: 2. d4 i 2. Sc4 jsou podle plánu', () => {
+  const choice = { ...defaultChoice() };
+  const mine = selectedLessons(white, choice);
+  expect(findDeviation(mine, { ...game('e4 e5 d4 exd4 Qxd4 Nc6 Qe3 Nf6'), myColor: 'w' }, { choice }).status).toBe('podle-planu');
+  expect(findDeviation(mine, { ...game('e4 e5 Bc4 Nf6 d3 Bc5'), myColor: 'w' }, { choice }).status).toBe('podle-planu');
+});
+
+test('jen skotská zaškrtnutá → 2. Sc4 je odbočka, záchranný plán skotské', () => {
+  const choice = { ...defaultChoice(), 'bile-e5': ['skotska'] };
+  const r = findDeviation(selectedLessons(white, choice), { ...game('e4 e5 Bc4 Nf6'), myColor: 'w' }, { choice });
+  expect(r).toMatchObject({ status: 'odbocka', by: 'ja', played: '2. Sc4' });
+});
+
+test('odbočka soupeře ve střelcové hře → záchranný plán střelcové hry, ne skotské', () => {
+  const r = findDeviation(white, { ...game('e4 e5 Bc4 Nf6 d3 a5'), myColor: 'w' }, { choice: defaultChoice() });
+  expect(r).toMatchObject({ status: 'odbocka', by: 'souper' });
+  expect(r.fallback).toEqual(LESSONS.find((l) => l.id === 'strelcova-hra').fallback);
 });
 
 test('soupeř 1… g6 proti bílým → odbočil soupeř, žádná konkrétní lekce', () => {
@@ -85,7 +108,7 @@ test('partie z vlastní pozice (FEN) → jiná pozice, ne „nemáme lekce“', 
 
 // --- Task 4: výběr repertoáru, četnost a záchranný plán ---
 import { SLOTS, GENERAL_PRINCIPLES } from '../src/lessons/slots.js';
-import { defaultChoice } from '../src/repertoire/choice.js';
+import { defaultChoice, selectedLessons } from '../src/repertoire/choice.js';
 import { toEpd } from '../src/openings/lookup.js';
 
 const optFallback = (slot, opt) => SLOTS.find((s) => s.id === slot).options.find((o) => o.id === opt).fallback;
@@ -108,7 +131,7 @@ test('odbočka soupeře v konkrétní lekci → plán té lekce', () => {
 });
 
 test('slot, který hráč nehraje → mimo repertoár', () => {
-  const choice = { ...defaultChoice(), 'cerne-d4': null };
+  const choice = { ...defaultChoice(), 'cerne-d4': [] };
   const r = findDeviation(black.filter((l) => l.slot !== 'cerne-d4'), { ...game('d4 d5 c4 e6'), myColor: 'b' }, { choice });
   expect(r).toMatchObject({ status: 'mimo-repertoar', slot: { id: 'cerne-d4' } });
 });

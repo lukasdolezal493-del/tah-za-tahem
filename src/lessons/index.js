@@ -1,4 +1,6 @@
 import skotska from './data/skotska.js';
+import stredovaHra from './data/stredova-hra.js';
+import strelcovaHra from './data/strelcova-hra.js';
 import protiSicilske from './data/proti-sicilske.js';
 import protiFrancouzske from './data/proti-francouzske.js';
 import protiCaroKann from './data/proti-caro-kann.js';
@@ -15,6 +17,8 @@ import protiLondynskemu from './data/proti-londynskemu.js';
 /** Všechny lekce v pořadí, v jakém se ukazují. */
 export const LESSONS = [
   skotska,
+  stredovaHra,
+  strelcovaHra,
   protiSicilske,
   protiFrancouzske,
   protiCaroKann,

@@ -6,10 +6,11 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 /** Obrazovka „Můj repertoár“ (čistá funkce). */
 export function renderRepertoire(slots, choice, { firstRun = false, savedNow = false } = {}) {
   const groups = slots.filter((s) => s.options.length).map((s) => {
+    const mine = choice[s.id] ?? [];
     const opts = s.options.map((o) => `
-      <label class="rep-opt"><input type="radio" name="${esc(s.id)}" value="${esc(o.id)}"${choice[s.id] === o.id ? ' checked' : ''}> ${esc(o.title)}</label>`).join('');
-    const none = `<label class="rep-opt rep-none"><input type="radio" name="${esc(s.id)}" value=""${choice[s.id] === null ? ' checked' : ''}> Tohle nehraju</label>`;
-    return `<fieldset class="rep-slot"><legend>${esc(s.title)}</legend><p class="hint">${esc(s.hint)}</p>${opts}${none}</fieldset>`;
+      <label class="rep-opt"><input type="checkbox" name="${esc(s.id)}" value="${esc(o.id)}"${mine.includes(o.id) ? ' checked' : ''}> ${esc(o.title)}</label>`).join('');
+    const none = mine.length ? '' : '<p class="hint rep-none">Nic nezaškrtnuto = tohle nehraješ.</p>';
+    return `<fieldset class="rep-slot"><legend>${esc(s.title)}</legend><p class="hint">${esc(s.hint)} Zaškrtni všechno, co hraješ.</p>${opts}${none}</fieldset>`;
   }).join('');
   return `
     <h2 class="page-title">Můj repertoár</h2>
@@ -30,12 +31,20 @@ export function createRepertoireView({ storage, onSaved = () => {} } = {}) {
       const { choice } = loadChoice(storage);
       el.innerHTML = renderRepertoire(SLOTS, choice, { firstRun });
       el.onclick = null;
+      // hláška „nehraješ“ se mění hned při klikání
+      el.onchange = (e) => {
+        const fs = e.target.closest('.rep-slot');
+        if (!fs) return;
+        const none = !fs.querySelector('input:checked');
+        let p = fs.querySelector('.rep-none');
+        if (none && !p) fs.insertAdjacentHTML('beforeend', '<p class="hint rep-none">Nic nezaškrtnuto = tohle nehraješ.</p>');
+        if (!none && p) p.remove();
+      };
       el.onsubmit = (e) => {
         e.preventDefault();
         const next = {};
         for (const s of SLOTS.filter((x) => x.options.length)) {
-          const v = el.querySelector(`input[name="${s.id}"]:checked`)?.value;
-          next[s.id] = v ? v : null;
+          next[s.id] = [...el.querySelectorAll(`input[name="${s.id}"]:checked`)].map((i) => i.value);
         }
         saveChoice(next, storage);
         el.innerHTML = renderRepertoire(SLOTS, loadChoice(storage).choice, { savedNow: true });

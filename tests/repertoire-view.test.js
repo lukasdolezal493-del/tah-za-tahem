@@ -9,25 +9,28 @@ import { toEpd } from '../src/openings/lookup.js';
 
 const mem = (init = {}) => { const m = { ...init }; return { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = v; }, m }; };
 
-test('obrazovka repertoáru: sloty s možnostmi, předvybraná možnost, „Tohle nehraju“', () => {
-  const html = renderRepertoire(SLOTS, { ...defaultChoice(), 'cerne-d4': null });
+test('obrazovka repertoáru: zaškrtávátka, zaškrtnuté možnosti, prázdný slot = nehraješ', () => {
+  const html = renderRepertoire(SLOTS, { ...defaultChoice(), 'cerne-d4': [] });
   expect(html).toContain('Za bílé: 1. e4 e5');
   expect(html).not.toContain('cokoliv jiného');
-  expect(html).toMatch(/name="bile-e5" value="skotska" checked/);
-  expect(html).toMatch(/name="cerne-d4" value="" checked/);
-  expect((html.match(/Tohle nehraju/g) ?? []).length).toBe(SLOTS.filter((s) => s.options.length).length);
+  expect(html).toMatch(/type="checkbox" name="bile-e5" value="skotska" checked/);
+  expect(html).not.toMatch(/name="cerne-d4" value="d5" checked/);
+  expect((html.match(/tohle nehraješ/g) ?? []).length).toBe(1);
+  expect(html).not.toContain('type="radio"');
 });
 
-test('uložení formuláře zapíše výběr včetně null a zavolá onSaved', () => {
+test('uložení formuláře: odškrtnutý slot = [], zavolá onSaved a ukáže „nehraješ“', () => {
   const storage = mem();
   let saved = null;
   const view = createRepertoireView({ storage, onSaved: (c) => { saved = c; } });
   const el = document.createElement('div');
   view.mount(el);
-  el.querySelector('input[name="cerne-d4"][value=""]').checked = true;
+  el.querySelector('input[name="cerne-d4"][value="d5"]').checked = false;
   el.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-  expect(JSON.parse(storage.m[CHOICE_KEY])['cerne-d4']).toBeNull();
-  expect(saved['bile-e5']).toBe('skotska');
+  expect(JSON.parse(storage.m[CHOICE_KEY])['cerne-d4']).toEqual([]);
+  expect(saved['bile-e5']).toContain('skotska');
+  expect(el.innerHTML).toContain('Uloženo.');
+  expect(el.innerHTML).toContain('tohle nehraješ');
 });
 
 test('seznam lekcí podle slotů jen z vybraných lekcí', () => {
@@ -52,4 +55,17 @@ test('lekce: čip Větev, četnost tahu soupeře a záchranný plán', () => {
   expect(html).toContain(`<li>${base.fallback[0]}</li>`);
   // tah hráče → žádná četnost
   expect(renderLesson(lesson, { lineId: 'v-jf6', ply: 3 }, stats)).not.toContain('soupeřů tvé úrovně');
+});
+
+test('odškrtnutí posledního políčka hned ukáže „nehraješ“, zaškrtnutí ji schová', () => {
+  const view = createRepertoireView({ storage: mem() });
+  const el = document.createElement('div');
+  view.mount(el);
+  const box = el.querySelector('input[name="cerne-d4"][value="d5"]');
+  box.checked = false;
+  box.dispatchEvent(new Event('change', { bubbles: true }));
+  expect(box.closest('.rep-slot').textContent).toContain('tohle nehraješ');
+  box.checked = true;
+  box.dispatchEvent(new Event('change', { bubbles: true }));
+  expect(box.closest('.rep-slot').textContent).not.toContain('tohle nehraješ');
 });

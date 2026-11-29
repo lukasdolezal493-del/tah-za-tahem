@@ -1,5 +1,5 @@
 /**
- * Sloty repertoáru: v každém si hráč vybere jednu možnost (nebo „Tohle nehraju“).
+ * Sloty repertoáru: v každém si hráč zaškrtne jednu či víc možností (nic = nehraje).
  * Zbytkové sloty (bez možností) mají jen obecný plán pro tahy soupeře, na které lekce nejsou.
  */
 export const SLOTS = [
@@ -11,6 +11,20 @@ export const SLOTS = [
         'Po 1. e4 e5 vyvíjej jezdce na f3, pak útoč na střed tahem d4.',
         'Střelce dej na c4 nebo b5, rošádu udělej na krátkou stranu co nejdřív.',
         'Hlídej f7: jezdec f3 se střelcem c4 a dámou na něj míří nejrychleji.',
+      ],
+    }, {
+      id: 'stredova', title: 'Středová hra (2. d4)',
+      fallback: [
+        'Po 2. d4 exd4 ber dámou. Když ji napadne jezdec (Jc6), uhni na e3.',
+        'Vyvíjej Jc3 a Sd2, pak dlouhá rošáda: dáma už je venku.',
+        'Když černý nebere na d4 (Jc6, d6), postup d5 a podepři ho pěšcem c4.',
+      ],
+    }, {
+      id: 'strelcova', title: 'Střelcová hra (2. Sc4)',
+      fallback: [
+        'Po 2. Sc4 hraj d3 a Jf3: pevný střed, střelec míří na f7.',
+        'Pak c3, rošáda a jezdec b1 přes d2.',
+        'Na f7 útoč, až když jsou venku jezdci a soupeř nechá f7 bez obrany.',
       ],
     }],
   },
