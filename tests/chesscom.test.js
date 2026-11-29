@@ -62,3 +62,8 @@ test('hráč bez partií = prázdný seznam', async () => {
   const f = fakeFetch({ 'https://api.chess.com/pub/player/novy/games/archives': { archives: [] } });
   expect(await fetchGames('novy', { fetch: f })).toEqual({ games: [], next: null });
 });
+
+test('partie bez jediného tahu se do seznamu nedostane', () => {
+  expect(normalizeGame(raw({ extra: { pgn: '[Event "Live Chess"]\n[Result "0-1"]\n\n0-1' } }), 'luky')).toBeNull();
+  expect(normalizeGame(raw({ extra: { pgn: '[Event "x"]\n\n1. e4 {[%clk 0:09:58]} 0-1' } }), 'luky')).not.toBeNull();
+});

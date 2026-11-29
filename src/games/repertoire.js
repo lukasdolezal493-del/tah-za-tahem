@@ -8,11 +8,9 @@ import { toCzechSan } from '../chess/notation.js';
  */
 export function buildRepertoire(lessons) {
   const rep = new Map();
-  rep.positions = new Set();
   for (const lesson of lessons) {
     for (const line of lesson.lines) {
       const { san, uci, fens } = parseLine(line.moves);
-      for (const f of fens) rep.positions.add(toEpd(f));
       uci.forEach((u, i) => {
         const key = toEpd(fens[i]);
         if (!rep.has(key)) rep.set(key, new Map());
@@ -31,6 +29,8 @@ export function moveLabel(fenBefore, sanEn) {
   return `${full}${turn === 'w' ? '.' : '…'} ${toCzechSan(sanEn)}`;
 }
 
+const START_EPD = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -';
+
 /** Kolik půltahů dopředu hledáme návrat do lekce (přehozené pořadí tahů). */
 const REJOIN_PLIES = 6;
 
@@ -40,6 +40,7 @@ const single = (lessons) => (lessons.size === 1 ? [...lessons][0] : null);
  * Kde partie opustila repertoár. `lessons` = lekce barvy, kterou hrál Luky.
  * Výsledky:
  *  - { status: 'bez-lekce' } — pro tuhle barvu nemáme lekce
+ *  - { status: 'jina-pozice' } — partie nezačíná ze základního postavení
  *  - { status: 'podle-planu', ply, reason: 'konec-lekce'|'konec-partie', lesson }
  *  - { status: 'odbocka', ply, by: 'ja'|'souper', played, expected: [{label, lesson}], lesson, lessons }
  * ply = číslo půltahu od 1 (u odbočky tah, který odbočil). lesson = {id, title} | null (víc lekcí najednou).
@@ -51,7 +52,7 @@ export function findDeviation(lessons, { fens, uci, sanEn, myColor }) {
     const node = rep.get(toEpd(fens[i]));
     const asLesson = (m) => { const s = single(m); return s ? { id: s[0], title: s[1] } : null; };
     if (!node) {
-      if (i === 0) return { status: 'bez-lekce' };
+      if (i === 0) return toEpd(fens[0]) === START_EPD ? { status: 'bez-lekce' } : { status: 'jina-pozice' };
       return { status: 'podle-planu', ply: i, reason: 'konec-lekce', lesson: asLesson(current) };
     }
     const hit = node.get(uci[i]);
@@ -61,8 +62,9 @@ export function findDeviation(lessons, { fens, uci, sanEn, myColor }) {
     }
     // jiné pořadí tahů: partie se během pár půltahů vrátí do pozice z lekce
     const back = [];
-    for (let j = i + 1; j <= Math.min(fens.length - 1, i + REJOIN_PLIES); j++) {
-      if (rep.positions.has(toEpd(fens[j]))) { back.push(j); break; }
+    // jen do pozice, ze které lekce pokračuje, a jen když partie ještě běží
+    for (let j = i + 1; j <= Math.min(uci.length - 1, i + REJOIN_PLIES); j++) {
+      if (rep.has(toEpd(fens[j]))) { back.push(j); break; }
     }
     if (back.length) {
       i = back[0] - 1;

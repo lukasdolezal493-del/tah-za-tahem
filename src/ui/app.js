@@ -52,6 +52,14 @@ export function startApp(root) {
   }
   // druhý engine jen na procházení celé partie, ať neruší rozbor tahu na obrazovce
   let scanEngine = null;
+  let scanReady = null;
+  let scrolledIdx = -1;
+
+  function dropScanEngine() {
+    try { scanEngine?.terminate(); } catch { /* nic */ }
+    scanEngine = null;
+    scanReady = null;
+  }
 
   fetch(import.meta.env.BASE_URL + 'openings.json')
     .then((r) => r.json())
@@ -127,6 +135,7 @@ export function startApp(root) {
 
   function clearGame() {
     stopScan();
+    if (state.game) board.setOrientation('w');
     state.game = null;
   }
 
@@ -152,20 +161,26 @@ export function startApp(root) {
     try {
       if (!scanEngine) {
         scanEngine = new Engine(createStockfishWorker);
-        await scanEngine.ready();
+        scanReady = scanEngine.ready();
       }
+      await scanReady;
+      if (signal.cancelled) throw new Error('zruseno');
       const scores = await analyseGame(scanEngine, g.fens, {
         signal,
         onProgress: (done, total) => {
           if (signal.cancelled) return;
           g.scan = { done, total };
-          if (state.game === g) render();
+          if (state.game !== g) return;
+          // jen číslo průběhu, ať se tlačítka pod prstem nepřekreslují
+          const p = root.querySelector('#scan-progress');
+          if (p) p.textContent = `${done}/${total}`;
+          else render();
         },
       });
       g.moments = pickKeyMoments(scores, g.fens);
     } catch (e) {
       if (e.message !== 'zruseno') g.scanError = 'Partii se nepodařilo projít. Zkus to znovu.';
-      if (scanEngine?.failed) scanEngine = null;
+      if (e.message !== 'zruseno') dropScanEngine();
     } finally {
       g.scan = null;
       if (state.game === g) render();
@@ -245,7 +260,8 @@ export function startApp(root) {
     movesEl.classList.toggle('moves-list', !!state.game);
     movesEl.innerHTML = renderMoves();
     // aktuální tah posunout do okénka se zápisem (jen okénko, ne celou stránku)
-    const cur = movesEl.querySelector('.mv.current');
+    const cur = scrolledIdx !== state.idx ? movesEl.querySelector('.mv.current') : null;
+    scrolledIdx = state.idx;
     if (cur && (cur.offsetTop < movesEl.scrollTop || cur.offsetTop > movesEl.scrollTop + movesEl.clientHeight - cur.offsetHeight)) {
       movesEl.scrollTop = cur.offsetTop - movesEl.clientHeight / 2;
     }

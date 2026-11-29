@@ -15,6 +15,7 @@ const lessonLink = (l) => `<a href="#lekce/${esc(l.id)}">${esc(l.title)}</a>`;
 function renderPlan(d, idx) {
   if (!d) return '';
   if (d.status === 'bez-lekce') return '<p>Pro tuhle barvu zatím lekce nemáme.</p>';
+  if (d.status === 'jina-pozice') return '<p>Partie nezačíná ze základního postavení, takže ji s lekcemi neporovnávám.</p>';
   if (d.status === 'podle-planu') {
     const where = d.lesson ? ` ${lessonLink(d.lesson)}` : '';
     return d.reason === 'konec-partie'
@@ -37,7 +38,7 @@ function renderPlan(d, idx) {
 
 function renderMoments(g, idx, sanAt) {
   if (g.scan) {
-    return `<p class="loading">Procházím partii… ${g.scan.done}/${g.scan.total}</p>
+    return `<p class="loading">Procházím partii… <span id="scan-progress">${g.scan.done}/${g.scan.total}</span></p>
       <button type="button" class="btn" data-action="scan-stop">Zastavit</button>`;
   }
   if (g.scanError) {

@@ -73,18 +73,23 @@ export function createGamesView({ onOpen, fetch: fetchFn = (...a) => globalThis.
   const state = { nick, games: [], loading: false, error: '', next: null, loaded: false, pasteError: '' };
   let el = null;
 
-  const render = () => { if (el) el.innerHTML = renderGamesPage(state); };
+  const render = () => {
+    if (!el) return;
+    state.games = withOpenings(state.games);
+    el.innerHTML = renderGamesPage(state);
+  };
 
+  /** České názvy zahájení (až když je databáze načtená; každou partii jen jednou). */
   function withOpenings(games) {
     const db = getDb();
     if (!db) return games;
     return games.map((g) => {
+      if (g.openingCz !== undefined) return g;
       try {
         const p = parseGamePgn(g.pgn);
-        const op = findOpening(db, p.fens.slice(0, 31));
-        return { ...g, openingCz: op?.nameCz };
+        return { ...g, openingCz: findOpening(db, p.fens.slice(0, 31))?.nameCz ?? null };
       } catch {
-        return g;
+        return { ...g, openingCz: null };
       }
     });
   }
@@ -97,7 +102,8 @@ export function createGamesView({ onOpen, fetch: fetchFn = (...a) => globalThis.
     render();
     try {
       const r = await fetchGames(state.nick, { fetch: fetchFn, from: more ? state.next : 0 });
-      state.games = state.games.concat(withOpenings(r.games));
+      const seen = new Set(state.games.map((g) => g.id));
+      state.games = state.games.concat(r.games.filter((g) => !seen.has(g.id)));
       state.next = r.next;
       try { storage?.setItem(NICK_KEY, state.nick.trim()); } catch { /* nic */ }
     } catch (e) {

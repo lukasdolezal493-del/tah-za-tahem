@@ -70,3 +70,15 @@ test('soupeř odbočí, když jsou ve hře dvě lekce → seznam lekcí', () => 
   expect(r).toMatchObject({ status: 'odbocka', ply: 3, by: 'souper', lesson: null });
   expect(r.lessons.map((l) => l.id).sort()).toEqual(['odmitnuty-damsky-gambit', 'proti-londynskemu']);
 });
+
+test('partie skončí během hledání návratu do lekce → odbočka, ne „podle plánu“', () => {
+  const lesson = { id: 'l', title: 'L', color: 'b', lines: [{ id: 'h', type: 'hlavni', moves: 'd4 d5 Bf4 Nf6 Nf3 e6 e3 c5' }] };
+  // přehozené pořadí, ale partie končí přesně v pozici z lekce → návrat nelze potvrdit
+  const r = findDeviation([lesson], { ...game('d4 d5 Nf3 Nf6 Bf4'), myColor: 'b' });
+  expect(r).toMatchObject({ status: 'odbocka', ply: 3, by: 'souper' });
+});
+
+test('partie z vlastní pozice (FEN) → jiná pozice, ne „nemáme lekce“', () => {
+  const fen = '8/P7/8/8/8/8/8/k6K w - - 0 1';
+  expect(findDeviation(white, { fens: [fen, '8/8/8/8/8/8/8/k6K b - - 0 1'], uci: ['a7a8q'], sanEn: ['a8=Q'], myColor: 'w' })).toEqual({ status: 'jina-pozice' });
+});

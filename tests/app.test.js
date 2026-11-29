@@ -148,3 +148,24 @@ test('Nová partie zruší partii i box', () => {
   expect(root.querySelector('#game').hidden).toBe(true);
   expect(root.querySelector('#moves').textContent).toBe('');
 });
+
+test('průběh klíčových okamžiků nepřekresluje tlačítka; Nová partie vrátí bílé dole', async () => {
+  const root = document.createElement('div');
+  openGame(root, '1. e4 e5 2. Nf3 Nc6', 'b');
+  engineCtl.readyResolve();
+  root.querySelector('[data-action="scan"]').click();
+  await flush();
+  engineCtl.readyResolve();
+  await flush(); await flush();
+  const stop = root.querySelector('[data-action="scan-stop"]');
+  const p = engineCtl.pending.find((x) => !x.done);
+  p.done = true; p.resolve({ bestMove: 'a2a3', score: { cp: 0 }, pv: [] });
+  await flush(); await flush();
+  expect(root.querySelector('#scan-progress').textContent).toMatch(/^[1-9]\/5$/);
+  expect(root.querySelector('[data-action="scan-stop"]')).toBe(stop); // stejný prvek, nepřekreslený
+  stop.click();
+  await resolveAll();
+  expect(root.querySelector('[data-action="scan"]')).not.toBeNull();
+  root.querySelector('[data-action="new"]').click();
+  expect(boardHooks.orientation).toBe('w');
+});

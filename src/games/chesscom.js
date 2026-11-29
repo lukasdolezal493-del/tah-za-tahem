@@ -24,6 +24,9 @@ function resultFor(me) {
 /** Partie z archivu chess.com → to, co ukazuje seznam. null = není klasický šach. */
 export function normalizeGame(raw, nick) {
   if (raw.rules !== 'chess' || !raw.pgn) return null;
+  // partie bez jediného tahu (opuštěná hned na začátku) nemá co rozebírat
+  const movetext = raw.pgn.replace(/\[[^\]]*\]\s*/g, '').trim();
+  if (!/^1\./.test(movetext)) return null;
   const n = nick.toLowerCase();
   const myColor = raw.white?.username?.toLowerCase() === n ? 'w' : raw.black?.username?.toLowerCase() === n ? 'b' : null;
   if (!myColor) return null;
