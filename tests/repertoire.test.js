@@ -1,0 +1,66 @@
+import { expect, test } from 'vitest';
+import { findDeviation, moveLabel } from '../src/games/repertoire.js';
+import { parseLine } from '../src/lessons/schema.js';
+import { LESSONS } from '../src/lessons/index.js';
+
+const game = (moves) => {
+  const p = parseLine(moves);
+  return { fens: p.fens, uci: p.uci, sanEn: p.san };
+};
+const white = LESSONS.filter((l) => l.color === 'w');
+const black = LESSONS.filter((l) => l.color === 'b');
+
+test('číslo tahu česky', () => {
+  const g = game('e4 e5 Nf3');
+  expect(moveLabel(g.fens[2], 'Nf3')).toBe('2. Jf3');
+  expect(moveLabel(g.fens[1], 'e5')).toBe('1… e5');
+});
+
+test('Luky za bílé zahraje 2. d4 místo 2. Jf3 → odbočil on, lekce Skotská', () => {
+  const r = findDeviation(white, { ...game('e4 e5 d4 exd4 Qxd4'), myColor: 'w' });
+  expect(r).toMatchObject({ status: 'odbocka', ply: 3, by: 'ja', played: '2. d4' });
+  expect(r.expected).toEqual([{ label: '2. Jf3', lesson: { id: 'skotska', title: 'Skotská hra' } }]);
+});
+
+test('soupeř 1… g6 proti bílým → odbočil soupeř, žádná konkrétní lekce', () => {
+  const r = findDeviation(white, { ...game('e4 g6 d4 Bg7'), myColor: 'w' });
+  expect(r).toMatchObject({ status: 'odbocka', ply: 2, by: 'souper', played: '1… g6', lesson: null });
+});
+
+test('Luky za černé, soupeř 1. g4 → odbočil soupeř hned prvním tahem', () => {
+  const r = findDeviation(black, { ...game('g4 e5 Bg2 d5'), myColor: 'b' });
+  expect(r).toMatchObject({ status: 'odbocka', ply: 1, by: 'souper', lesson: null });
+});
+
+test('celá hlavní linie skotské a dál → podle plánu až do konce lekce', () => {
+  const line = white.find((l) => l.id === 'skotska').lines.find((l) => l.type === 'hlavni').moves;
+  const n = line.split(' ').length;
+  const r = findDeviation(white, { ...game(line + ' a6'), myColor: 'w' });
+  expect(r).toMatchObject({ status: 'podle-planu', reason: 'konec-lekce', ply: n, lesson: { id: 'skotska' } });
+});
+
+test('partie kratší než lekce → podle plánu do konce partie', () => {
+  const r = findDeviation(white, { ...game('e4 e5 Nf3 Nc6 d4'), myColor: 'w' });
+  expect(r).toMatchObject({ status: 'podle-planu', reason: 'konec-partie', ply: 5, lesson: { id: 'skotska' } });
+});
+
+test('přehozené pořadí tahů, které vede do stejné pozice, není odbočka', () => {
+  const lesson = { id: 'l', title: 'L', color: 'b', lines: [{ id: 'h', type: 'hlavni', moves: 'd4 d5 Bf4 Nf6 Nf3 e6 e3 c5' }] };
+  const r = findDeviation([lesson], { ...game('d4 d5 Nf3 Nf6 Bf4 e6 e3 c5'), myColor: 'b' });
+  expect(r).toMatchObject({ status: 'podle-planu', reason: 'konec-partie' });
+  const r2 = findDeviation([lesson], { ...game('d4 d5 Nf3 Nf6 Bf4 e6 e3 Bd6'), myColor: 'b' });
+  expect(r2).toMatchObject({ status: 'odbocka', ply: 8, by: 'ja', played: '4… Sd6', expected: [{ label: '4… c5' }] });
+  const r3 = findDeviation([lesson], { ...game('d4 d5 c4 e6 Nc3 Nf6'), myColor: 'b' });
+  expect(r3).toMatchObject({ status: 'odbocka', ply: 3, by: 'souper', played: '2. c4' });
+});
+
+test('past z lekce zahraná soupeřem je pořád v plánu', () => {
+  const lesson = LESSONS.find((l) => l.lines.some((x) => x.type === 'past'));
+  const past = lesson.lines.find((x) => x.type === 'past');
+  const r = findDeviation(LESSONS.filter((l) => l.color === lesson.color), { ...game(past.moves), myColor: lesson.color });
+  expect(r.status).toBe('podle-planu');
+});
+
+test('žádné lekce pro barvu → bez lekce', () => {
+  expect(findDeviation([], { ...game('e4 e5'), myColor: 'w' })).toEqual({ status: 'bez-lekce' });
+});
