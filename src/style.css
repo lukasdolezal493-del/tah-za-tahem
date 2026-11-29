@@ -108,3 +108,38 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   .lesson-play .board { flex: 0 0 520px; margin: 0; }
   .lesson-side { flex: 1; margin: 0; }
 }
+/* --- etapa 4: partie z chess.com --- */
+.tabs { flex-wrap: wrap; }
+.tab { padding: 0 14px; }
+.nick-form label { display: block; font-weight: 600; margin: 8px 0 4px; }
+.nick-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.nick-row input { flex: 1 1 200px; min-height: 44px; font-size: 1rem; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; }
+.btn[disabled] { opacity: 0.6; cursor: default; }
+.game-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.game-row { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; color: var(--text); font-size: 1rem; text-align: left; cursor: pointer; }
+.g-color { flex: 0 0 18px; height: 18px; border-radius: 4px; border: 2px solid var(--text); }
+.g-w { background: #fff; }
+.g-b { background: #1f1d1a; }
+.g-main { flex: 1; min-width: 0; }
+.g-side { text-align: right; }
+.g-meta { color: var(--muted); }
+.g-res { font-weight: 700; }
+.g-res-vyhra { color: var(--vyborny); }
+.g-res-prohra { color: var(--hruba); }
+.g-res-remiza { color: var(--muted); }
+.paste { margin-top: 20px; }
+.paste summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--accent); font-weight: 600; }
+.paste textarea { width: 100%; font: inherit; font-size: 0.9rem; padding: 8px; border: 1px solid var(--border); border-radius: 10px; }
+.color-pick { border: none; padding: 0; margin: 8px 0; display: flex; gap: 16px; align-items: center; }
+.color-pick legend { float: left; margin-right: 8px; font-weight: 600; }
+.color-pick label { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+.game-box { border-color: var(--accent); }
+.game-title { font-weight: 700; margin-bottom: 4px; }
+.box-h { font-size: 0.95rem; margin: 12px 0 4px; color: var(--muted); }
+.mv-link { border: none; background: #eaf4ee; color: var(--text); padding: 4px 8px; border-radius: 6px; font-size: 1rem; font-weight: 700; cursor: pointer; min-height: 36px; }
+.mv-link.current { background: var(--accent); color: #fff; }
+.moments { padding-left: 20px; margin: 4px 0; line-height: 2.2; }
+.km { font-size: 0.85rem; font-weight: 700; color: #fff; padding: 2px 8px; border-radius: 999px; }
+.km-chyba { background: var(--chyba); }
+.km-hruba { background: var(--hruba); }
+.moves.moves-list { color: var(--text); }

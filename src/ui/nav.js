@@ -1,5 +1,6 @@
 const TABS = [
   { id: 'rozbor', label: 'Rozbor' },
+  { id: 'partie', label: 'Partie' },
   { id: 'lekce', label: 'Lekce' },
   { id: 'dril', label: 'Dril' },
 ];

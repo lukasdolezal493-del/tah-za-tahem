@@ -2,10 +2,11 @@ import { renderNav, parseHash } from './nav.js';
 import { startApp } from './app.js';
 import { renderLessonList, mountLesson } from './lessons-view.js';
 import { mountDrill } from './drill-view.js';
+import { createGamesView } from './games-view.js';
 import { LESSONS, getLesson } from '../lessons/index.js';
 import { loadProgress } from '../drill/srs.js';
 
-/** Kostra appky: hlavička se záložkami a tři pohledy. Rozbor zůstává naživu při přepínání. */
+/** Kostra appky: hlavička se záložkami a čtyři pohledy. Rozbor zůstává naživu při přepínání. */
 export function startShell(root) {
   root.innerHTML = `
     <header class="top">
@@ -13,14 +14,20 @@ export function startShell(root) {
       <div id="nav"></div>
     </header>
     <div id="view-rozbor"></div>
+    <main id="view-partie" class="page" hidden></main>
     <main id="view-lekce" class="page" hidden></main>
     <main id="view-dril" class="page" hidden></main>`;
   const views = {
     rozbor: root.querySelector('#view-rozbor'),
+    partie: root.querySelector('#view-partie'),
     lekce: root.querySelector('#view-lekce'),
     dril: root.querySelector('#view-dril'),
   };
-  startApp(views.rozbor);
+  const app = startApp(views.rozbor);
+  const games = createGamesView({
+    getDb: app.getDb,
+    onOpen: (game) => { app.loadGame(game); location.hash = '#rozbor'; },
+  });
   let cleanup = null;
 
   function route() {
@@ -29,7 +36,9 @@ export function startShell(root) {
     for (const [k, el] of Object.entries(views)) el.hidden = k !== view;
     cleanup?.();
     cleanup = null;
-    if (view === 'lekce') {
+    if (view === 'partie') {
+      games.mount(views.partie);
+    } else if (view === 'lekce') {
       const lesson = id && getLesson(id);
       if (lesson) mountLesson(views.lekce, lesson);
       else {

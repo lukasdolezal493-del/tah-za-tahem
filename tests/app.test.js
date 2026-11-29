@@ -5,7 +5,7 @@ const boardHooks = {};
 vi.mock('../src/ui/board.js', () => ({
   createBoard: (_el, hooks) => {
     Object.assign(boardHooks, hooks);
-    return { setPosition() {}, flip() {}, showArrow() {}, clearArrows() {} };
+    return { setPosition() {}, flip() {}, setOrientation(c) { boardHooks.orientation = c; }, showArrow() {}, clearArrows() {} };
   },
 }));
 
@@ -65,4 +65,86 @@ test('chyba rozboru zmizí, když se tah později rozebere úspěšně', async (
   }
   expect(root.querySelector('#panel').textContent).not.toContain('nepodařilo rozebrat');
   expect(root.querySelector('#panel').textContent).toContain('Výborný');
+});
+
+import { parseGamePgn } from '../src/games/pgn.js';
+
+const openGame = (root, moves, myColor = 'w') => {
+  const app = startApp(root);
+  app.loadGame({ ...parseGamePgn(moves), myColor, title: 'Ty (bílé) vs soupeř (990) · Výhra' });
+  return app;
+};
+const resolveAll = async (score = { cp: 0 }) => {
+  for (let i = 0; i < 40; i++) {
+    for (const p of engineCtl.pending) if (!p.done) { p.done = true; p.resolve({ bestMove: 'a2a3', score, pv: ['a2a3'] }); }
+    await flush();
+  }
+};
+
+test('otevřená partie: otočí šachovnici, ukáže odbočku z lekce a klikací tahy', () => {
+  const root = document.createElement('div');
+  openGame(root, '1. e4 e5 2. d4 exd4 3. Qxd4 Nc6', 'b');
+  expect(boardHooks.orientation).toBe('b');
+  const box = root.querySelector('#game');
+  expect(box.hidden).toBe(false);
+  expect(box.textContent).toContain('Ty (bílé) vs soupeř');
+  // za černé je 2. d4 v lekci Proti středové hře
+  expect(box.textContent).toContain('Celou partii jsi hrál podle lekce');
+  expect(box.querySelector('a[href="#lekce/proti-stredove-hre"]')).not.toBeNull();
+  expect(root.querySelectorAll('#moves [data-goto]')).toHaveLength(6);
+  root.querySelector('#moves [data-goto="3"]').click();
+  expect(root.querySelector('#moves .mv.current').textContent).toBe('d4');
+});
+
+test('Luky za bílé hraje 2. d4 → „Tady jsi opustil plán“, klik skočí na tah', () => {
+  const root = document.createElement('div');
+  openGame(root, '1. e4 e5 2. d4 exd4 3. Qxd4 Nc6');
+  const box = root.querySelector('#game');
+  expect(box.textContent).toContain('Tady jsi opustil plán');
+  expect(box.textContent).toContain('2. Jf3');
+  expect(box.querySelector('a[href="#lekce/skotska"]')).not.toBeNull();
+  box.querySelector('[data-goto="3"]').click();
+  expect(root.querySelector('#moves .mv.current').dataset.goto).toBe('3');
+});
+
+test('vlastní tah uprostřed partie → odbočka, „Zpět k partii“ vrátí původní tahy', () => {
+  const root = document.createElement('div');
+  openGame(root, '1. e4 e5 2. Nf3 Nc6 3. d4 exd4');
+  root.querySelector('#moves [data-goto="2"]').click();
+  boardHooks.onMove('b1c3');
+  expect(root.querySelector('#game').textContent).toContain('Zkoušíš vlastní pokračování');
+  expect(root.querySelectorAll('#moves [data-goto]')).toHaveLength(3);
+  root.querySelector('[data-action="game-restore"]').click();
+  expect(root.querySelectorAll('#moves [data-goto]')).toHaveLength(6);
+  expect(root.querySelector('#game').textContent).not.toContain('Zkoušíš');
+});
+
+test('stejný tah jako v partii = jen krok vpřed, partie se neusekne', () => {
+  const root = document.createElement('div');
+  openGame(root, '1. e4 e5 2. Nf3 Nc6');
+  boardHooks.onMove('e2e4');
+  expect(root.querySelectorAll('#moves [data-goto]')).toHaveLength(4);
+  expect(root.querySelector('#game').textContent).not.toContain('Zkoušíš');
+});
+
+test('klíčové okamžiky: průběh, výsledek s klikacím tahem', async () => {
+  const root = document.createElement('div');
+  openGame(root, '1. e4 e5 2. Nf3 Nc6');
+  engineCtl.readyResolve();
+  root.querySelector('[data-action="scan"]').click();
+  await flush();
+  expect(root.querySelector('#game').textContent).toContain('Procházím partii');
+  engineCtl.readyResolve();
+  await resolveAll();
+  const box = root.querySelector('#game');
+  expect(box.textContent).not.toContain('Procházím');
+  expect(box.textContent).toContain('nikdo neudělal hrubou chybu');
+});
+
+test('Nová partie zruší partii i box', () => {
+  const root = document.createElement('div');
+  openGame(root, '1. e4 e5');
+  root.querySelector('[data-action="new"]').click();
+  expect(root.querySelector('#game').hidden).toBe(true);
+  expect(root.querySelector('#moves').textContent).toBe('');
 });

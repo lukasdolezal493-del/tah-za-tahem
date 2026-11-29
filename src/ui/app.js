@@ -3,13 +3,18 @@ import { Engine, createStockfishWorker } from '../engine/engine.js';
 import { reviewMove } from '../analysis/review.js';
 import { findOpening } from '../openings/lookup.js';
 import { toCzechSan, formatLine } from '../chess/notation.js';
+import { LESSONS } from '../lessons/index.js';
+import { findDeviation } from '../games/repertoire.js';
+import { analyseGame, pickKeyMoments } from '../games/key-moments.js';
 import { renderPanel } from './panel.js';
+import { renderGameBox, numbered } from './game-box.js';
 import { createBoard } from './board.js';
 
 const START = new Chess().fen();
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const LAYOUT = `
-  <p class="view-hint">Táhni za obě barvy, já ti řeknu, jak to bylo.</p>
+  <p class="view-hint">Táhni za obě barvy, já ti řeknu, jak to bylo. Svou partii z chess.com otevřeš v záložce Partie.</p>
   <main class="layout">
     <section class="board-wrap">
       <div id="board" class="board"></div>
@@ -23,15 +28,17 @@ const LAYOUT = `
       <p id="moves" class="moves"></p>
     </section>
     <section class="side">
+      <div id="game" class="panel game-box" hidden></div>
       <div id="line" class="line" hidden></div>
       <div id="panel" class="panel"></div>
     </section>
   </main>`;
 
+/** Rozbor. Vrací { loadGame } pro otevření partie z chess.com. */
 export function startApp(root) {
   root.innerHTML = LAYOUT;
   const $ = (id) => root.querySelector('#' + id);
-  const state = { fens: [START], moves: [], idx: 0, line: null, engineError: false, db: null };
+  const state = { fens: [START], moves: [], idx: 0, line: null, engineError: false, db: null, game: null };
 
   let engine;
   let engineReady = Promise.reject(new Error('engine'));
@@ -43,6 +50,8 @@ export function startApp(root) {
   } catch {
     state.engineError = true;
   }
+  // druhý engine jen na procházení celé partie, ať neruší rozbor tahu na obrazovce
+  let scanEngine = null;
 
   fetch(import.meta.env.BASE_URL + 'openings.json')
     .then((r) => r.json())
@@ -65,6 +74,15 @@ export function startApp(root) {
       board.setPosition(fen, false);
       return;
     }
+    const next = state.moves[state.idx];
+    if (next && next.uci === uci) {
+      // stejný tah jako v partii = jen krok vpřed
+      goTo(state.idx + 1);
+      return;
+    }
+    if (state.game && !state.game.branched && state.idx < state.moves.length) {
+      state.game.branched = { fens: state.fens, moves: state.moves, idx: state.idx };
+    }
     state.fens = state.fens.slice(0, state.idx + 1).concat(chess.fen());
     state.moves = state.moves.slice(0, state.idx).concat({ uci, san: toCzechSan(move.san), review: null, loading: false });
     state.idx++;
@@ -79,9 +97,11 @@ export function startApp(root) {
     if (!entry || entry.review || entry.loading || state.engineError) return;
     entry.loading = true;
     entry.error = false;
+    const fens = state.fens;
+    const history = state.moves.slice(0, i - 1).map((m) => m.uci);
     try {
       await engineReady;
-      entry.review = await reviewMove(engine, state.fens[i - 1], entry.uci, { history: state.moves.slice(0, i - 1).map((m) => m.uci) });
+      entry.review = await reviewMove(engine, fens[i - 1], entry.uci, { history });
     } catch (e) {
       if (e.message !== 'zruseno') entry.error = true;
     } finally {
@@ -99,6 +119,67 @@ export function startApp(root) {
     board.clearArrows();
     analyse(state.idx);
     render();
+  }
+
+  function stopScan() {
+    if (state.game?.signal) state.game.signal.cancelled = true;
+  }
+
+  function clearGame() {
+    stopScan();
+    state.game = null;
+  }
+
+  /** Otevře partii: tahy, pozice a moje barva. */
+  function loadGame({ fens, uci, sanEn, myColor, title }) {
+    clearGame();
+    state.fens = fens;
+    state.moves = uci.map((u, i) => ({ uci: u, san: toCzechSan(sanEn[i]), review: null, loading: false }));
+    const deviation = findDeviation(LESSONS.filter((l) => l.color === myColor), { fens, uci, sanEn, myColor });
+    state.game = { title, myColor, deviation, moments: null, scan: null, scanError: '', branched: null, fens, moves: state.moves, signal: null };
+    board.setOrientation(myColor);
+    goTo(0);
+  }
+
+  async function scan() {
+    const g = state.game;
+    if (!g || g.scan) return;
+    const signal = { cancelled: false };
+    g.signal = signal;
+    g.scanError = '';
+    g.scan = { done: 0, total: g.fens.length };
+    render();
+    try {
+      if (!scanEngine) {
+        scanEngine = new Engine(createStockfishWorker);
+        await scanEngine.ready();
+      }
+      const scores = await analyseGame(scanEngine, g.fens, {
+        signal,
+        onProgress: (done, total) => {
+          if (signal.cancelled) return;
+          g.scan = { done, total };
+          if (state.game === g) render();
+        },
+      });
+      g.moments = pickKeyMoments(scores, g.fens);
+    } catch (e) {
+      if (e.message !== 'zruseno') g.scanError = 'Partii se nepodařilo projít. Zkus to znovu.';
+      if (scanEngine?.failed) scanEngine = null;
+    } finally {
+      g.scan = null;
+      if (state.game === g) render();
+    }
+  }
+
+  function restoreGame() {
+    const g = state.game;
+    if (!g?.branched) return;
+    const b = g.branched;
+    g.branched = null;
+    state.fens = b.fens;
+    state.moves = b.moves;
+    goTo(b.idx);
   }
 
   function showLine() {
@@ -130,6 +211,20 @@ export function startApp(root) {
     render();
   }
 
+  /** Zápis tahů; v partii jsou tahy klikací (skok na tah). */
+  function renderMoves() {
+    if (!state.game) {
+      const sans = state.moves.map((m) => m.san);
+      const played = formatLine(state.fens[0], sans.slice(0, state.idx));
+      return esc(played + (state.idx < sans.length ? ' …' : ''));
+    }
+    return state.moves.map((m, i) => {
+      const [, turn, , , , full] = state.fens[i].split(' ');
+      const num = turn === 'w' ? `<span class="num">${full}.</span>` : (i === 0 ? `<span class="num">${full}…</span>` : '');
+      return `${num}<button type="button" class="mv${i + 1 === state.idx ? ' current' : ''}" data-goto="${i + 1}">${esc(m.san)}</button>`;
+    }).join(' ');
+  }
+
   function render() {
     const entry = state.moves[state.idx - 1];
     const opening = state.db ? findOpening(state.db, state.fens.slice(0, state.idx + 1)) : null;
@@ -142,9 +237,14 @@ export function startApp(root) {
       $('panel').innerHTML = renderPanel({ review: entry?.review ?? null, loading, engineError: state.engineError, opening, gameOver });
     }
 
-    const sans = state.moves.map((m) => m.san);
-    const played = formatLine(state.fens[0], sans.slice(0, state.idx));
-    $('moves').textContent = played + (state.idx < sans.length ? ' …' : '');
+    const movesEl = $('moves');
+    movesEl.classList.toggle('moves-list', !!state.game);
+    movesEl.innerHTML = renderMoves();
+
+    const gameEl = $('game');
+    const g = state.game;
+    gameEl.hidden = !g;
+    gameEl.innerHTML = g ? renderGameBox(g, state.idx, (ply) => numbered(g.fens[ply - 1], g.moves[ply - 1].san)) : '';
 
     const lineEl = $('line');
     if (!state.line) {
@@ -172,6 +272,7 @@ export function startApp(root) {
     if (!fen) return;
     try {
       const c = new Chess(fen.trim());
+      clearGame();
       state.fens = [c.fen()];
       state.moves = [];
       goTo(0);
@@ -184,18 +285,30 @@ export function startApp(root) {
     back: () => goTo(state.idx - 1),
     forward: () => goTo(state.idx + 1),
     flip: () => board.flip(),
-    new: () => { state.fens = [START]; state.moves = []; goTo(0); },
+    new: () => { clearGame(); state.fens = [START]; state.moves = []; goTo(0); },
     fen: loadFen,
     'show-line': showLine,
     'line-next': () => lineStep(state.line.i + 1),
     'line-prev': () => lineStep(state.line.i - 1),
     'line-exit': () => goTo(state.idx),
+    scan,
+    'scan-stop': stopScan,
+    'game-restore': restoreGame,
   };
 
   root.addEventListener('click', (e) => {
+    const jump = e.target.closest('[data-goto]');
+    if (jump) {
+      const ply = Number(jump.dataset.goto);
+      // klik v boxu partie po vlastní odbočce → nejdřív zpět k partii
+      if (state.game?.branched && jump.closest('#game')) restoreGame();
+      goTo(ply);
+      return;
+    }
     const action = e.target.closest('[data-action]')?.dataset.action;
     if (action && actions[action]) actions[action]();
   });
 
   render();
+  return { loadGame, getDb: () => state.db };
 }

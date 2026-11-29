@@ -5,11 +5,12 @@ import { renderNav } from '../src/ui/nav.js';
 import { LESSONS, getLesson } from '../src/lessons/index.js';
 
 describe('renderNav', () => {
-  test('tři záložky, aktivní zvýrazněná', () => {
+  test('čtyři záložky, aktivní zvýrazněná', () => {
     const html = renderNav('lekce');
     expect(html).toContain('href="#rozbor"');
     expect(html).toContain('href="#lekce"');
     expect(html).toContain('href="#dril"');
+    expect(html).toContain('href="#partie"');
     expect(html).toMatch(/class="tab active"[^>]*href="#lekce"|href="#lekce"[^>]*class="tab active"/);
   });
 });
