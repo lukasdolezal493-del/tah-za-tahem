@@ -6,8 +6,8 @@
   "start_url": "/tah-za-tahem/",
   "scope": "/tah-za-tahem/",
   "display": "standalone",
-  "background_color": "#f6f3ee",
-  "theme_color": "#2f6f4f",
+  "background_color": "#120a06",
+  "theme_color": "#120a06",
   "icons": [
     {
       "src": "icons/icon-192.png",

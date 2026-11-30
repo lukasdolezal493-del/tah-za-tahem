@@ -5,6 +5,7 @@ import { loadProgram, saveProgram } from '../puzzles/progress.js';
 import { fetchGames, NICK_KEY } from '../games/chesscom.js';
 import { examStatus } from '../program/exam.js';
 import { selectedMasteries } from '../program/events.js';
+import { roman } from './roman.js';
 import { shortStatus } from './path-view.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -31,13 +32,14 @@ export function renderToday({ streak, xp, dayXp, stage, stageInfo = '', tasks, p
   let summary = '';
   if (doneCount === tasks.length) summary = `<p class="fb fb-ok">Plný den! +${XP.fullDay} bodů navíc. Zítra pokračuj, ať série roste.</p>`;
   else if (doneCount) summary = `<p class="fb fb-info">Série je pro dnešek zachráněná. Dodělej zbytek a dostaneš +${XP.fullDay} za plný den.</p>`;
-  return `<h2 class="page-title">Dnes</h2>
+  return `<a class="stage-banner" href="#cesta" aria-label="Stupeň ${stage.n}: ${esc(stage.title)}"><span class="sb-lbl">Stupeň</span><b>${roman(stage.n)}</b><em>${esc(stage.title)}</em></a>
+<h2 class="page-title">Dnešní výprava</h2>
 ${streakLine}
 <p class="hint">⭐ ${xp} bodů celkem${dayXp ? ` · dnes +${dayXp}` : ''}</p>
-<a class="stage-card" href="#cesta"><span class="stage-card-main"><strong>Stupeň ${stage.n}: ${esc(stage.title)}</strong>${stage.elo ? ` <small>~${stage.elo}</small>` : ''}<span class="hint">${esc(stageInfo)}</span></span><span class="stage-card-go">Cesta →</span></a>
+<a class="stage-card" href="#cesta"><span class="stage-card-main"><strong>Stupeň ${roman(stage.n)}: ${esc(stage.title)}</strong>${stage.elo ? ` <small>~${stage.elo}</small>` : ''}<span class="hint">${esc(stageInfo)}</span></span><span class="stage-card-go">Cesta →</span></a>
 <ul class="task-list">${items}</ul>
 ${summary}
-${next ? `<p><a class="btn btn-primary btn-big" href="${HREF[next.kind]}">Začít</a></p>` : ''}
+${next ? `<p><a class="btn btn-primary btn-big" href="${HREF[next.kind]}">Do boje</a></p>` : ''}
 <p class="hint">Trénink na ~15 minut. Stačí jeden úkol a série nespadne; za všechny tři je plný den.</p>`;
 }
 

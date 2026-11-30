@@ -13,6 +13,15 @@ describe('renderNav', () => {
     expect(html).toContain('href="#partie"');
     expect(html).toMatch(/class="tab active"[^>]*href="#lekce"|href="#lekce"[^>]*class="tab active"/);
   });
+  test('šest záložek, každá s ikonou a textem', () => {
+    const html = renderNav('dnes');
+    expect(html.match(/class="tab[ "]/g)).toHaveLength(6);
+    expect(html.match(/class="tab-ic"/g)).toHaveLength(6);
+    for (const [ic, tx] of [['⚑', 'Dnes'], ['⚖', 'Rozbor'], ['♟', 'Partie'], ['❦', 'Lekce'], ['⚔', 'Dril'], ['✠', 'Úlohy']]) {
+      expect(html).toContain(ic);
+      expect(html).toContain('<span class="tab-tx">' + tx + '</span>');
+    }
+  });
 });
 
 describe('renderLessonList', () => {

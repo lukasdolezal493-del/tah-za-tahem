@@ -4,6 +4,7 @@ import { dayKey } from '../program/day.js';
 import { loadToday, selectedMasteries } from '../program/events.js';
 import { THEMES } from '../puzzles/themes.js';
 import { NICK_KEY } from '../games/chesscom.js';
+import { roman } from './roman.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const themeNames = (ids) => ids.map((id) => THEMES.find((t) => t.id === id)?.title ?? id).join(', ');
@@ -39,7 +40,7 @@ export function renderPath({ state, status, realElo = null }) {
     const done = !!state.passed[st.n];
     const current = st.n === state.stage && !done;
     const cls = done ? 'stage-done' : current ? 'stage-current' : 'stage-locked';
-    const mark = done ? '✓' : current ? '▶' : '🔒';
+    const mark = done ? '✓' : current ? '⚔' : '⛓';
     let body = `<span class="hint">Témata: ${esc(themeNames(st.themes))}</span>`;
     if (done) body += `<span class="hint">Splněno ${esc(state.passed[st.n].split('-').reverse().join('. '))}</span>`;
     if (current) {
@@ -47,7 +48,7 @@ export function renderPath({ state, status, realElo = null }) {
       if (status.canStart) body += `<a class="btn btn-primary" href="#cesta/zkouska">Složit zkoušku</a>`;
       if (status.reason === 'probiha') body += `<a class="btn btn-primary" href="#cesta/zkouska">Pokračovat ve zkoušce</a>`;
     }
-    return `<li class="stage ${cls}"><span class="stage-mark">${mark}</span><div class="stage-body"><strong>${st.n}. ${esc(st.title)}</strong> <span class="stage-elo">~${st.elo}</span>${body}</div></li>`;
+    return `<li class="stage ${cls}"><span class="stage-mark">${mark}</span><div class="stage-body"><span class="stage-num">${roman(st.n)}</span><strong>${esc(st.title)}</strong> <span class="stage-elo">~${st.elo}</span>${body}</div></li>`;
   }).join('');
   const intro = status.intro && !state.passed[1]
     ? '<p class="hint">Prvních 7 dní můžeš zkoušku zkusit hned — když je stupeň moc snadný, rychle postoupíš.</p>' : '';

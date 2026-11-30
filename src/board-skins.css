@@ -1,0 +1,49 @@
+/* Skiny šachovnice (cm-chessboard style.cssClass = 'skin-<název>'). Pergamen je výchozí,
+   ostatní jsou budoucí odměny ve sbírce. */
+/* rám jako stín; šachovnice je o 10 px menší a uprostřed, aby rám nepřetékal */
+.cm-chessboard { box-shadow: 0 0 0 2px #1a1410, 0 0 0 5px var(--skin-frame, #6b4a1e), 0 8px 24px rgba(0, 0, 0, 0.55); width: calc(100% - 10px); height: calc(100% - 10px); margin: 5px auto; display: block; }
+.cm-chessboard .coordinates .coordinate { font-family: 'Crimson Pro', Georgia, serif; font-weight: 600; }
+
+.cm-chessboard.skin-pergamen { --skin-frame: #6b4a1e; }
+.cm-chessboard.skin-pergamen .board .square.white { fill: #e6d3a6; }
+.cm-chessboard.skin-pergamen .board .square.black { fill: #7a5a36; }
+.cm-chessboard.skin-pergamen .coordinates .coordinate.white { fill: #7a5a36; }
+.cm-chessboard.skin-pergamen .coordinates .coordinate.black { fill: #e6d3a6; }
+
+.cm-chessboard.skin-ocel { --skin-frame: #3a3a40; }
+.cm-chessboard.skin-ocel .board .square.white { fill: #8a8577; }
+.cm-chessboard.skin-ocel .board .square.black { fill: #3b3a37; }
+.cm-chessboard.skin-ocel .coordinates .coordinate.white { fill: #3b3a37; }
+.cm-chessboard.skin-ocel .coordinates .coordinate.black { fill: #b9b3a4; }
+
+.cm-chessboard.skin-kovarna { --skin-frame: #8e1a12; }
+.cm-chessboard.skin-kovarna .board .square.white { fill: #6e6a63; }
+.cm-chessboard.skin-kovarna .board .square.black { fill: #26252a; }
+.cm-chessboard.skin-kovarna .coordinates .coordinate.white { fill: #26252a; }
+.cm-chessboard.skin-kovarna .coordinates .coordinate.black { fill: #a39e94; }
+
+.cm-chessboard.skin-tmave-drevo { --skin-frame: #8a6a2e; }
+.cm-chessboard.skin-tmave-drevo .board .square.white { fill: #c8a86e; }
+.cm-chessboard.skin-tmave-drevo .board .square.black { fill: #5e3b1e; }
+.cm-chessboard.skin-tmave-drevo .coordinates .coordinate.white { fill: #5e3b1e; }
+.cm-chessboard.skin-tmave-drevo .coordinates .coordinate.black { fill: #c8a86e; }
+
+/* figurky: jemný stín, ať jsou vidět na všech skinech */
+.cm-chessboard .pieces-layer .piece { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45)); }
+
+/* šipky: zlatá = správný tah, ocelová = soupeř/nápověda, rudá = chyba; tmavý obrys pro čitelnost */
+.cm-chessboard .arrow-success .arrow-head { fill: #e8c66a; stroke: #1a1410; stroke-width: 0.8px; paint-order: stroke; }
+.cm-chessboard .arrow-success .arrow-line { stroke: #e8c66a; opacity: 0.92; }
+.cm-chessboard .arrow-success { filter: drop-shadow(0 0 1.2px #1a1410) drop-shadow(0 0 0.6px #1a1410); }
+.cm-chessboard .arrow-info .arrow-head { fill: #2c4a6b; stroke: #e6d3a6; stroke-width: 0.8px; paint-order: stroke; }
+.cm-chessboard .arrow-info .arrow-line { stroke: #2c4a6b; opacity: 0.88; }
+.cm-chessboard .arrow-info { filter: drop-shadow(0 0 0.5px #e6d3a6) drop-shadow(0 0 0.5px #e6d3a6) drop-shadow(0 0 0.5px #e6d3a6); }
+.cm-chessboard .arrow-danger .arrow-head { fill: #b02020; }
+.cm-chessboard .arrow-danger .arrow-line { stroke: #b02020; opacity: 0.85; }
+
+/* značky */
+.cm-chessboard .markers .marker.marker-circle-primary { stroke: #c42424; stroke-width: 3.5px; opacity: 0.95; filter: drop-shadow(0 0 0.5px #e6d3a6) drop-shadow(0 0 0.5px #e6d3a6); }
+.cm-chessboard .markers .marker.marker-frame { stroke: #1a1410; opacity: 0.6; }
+/* tmavé skiny: světlý obrys figurek, ať černé figurky nezmizí na tmavých polích */
+.cm-chessboard.skin-ocel .pieces-layer .piece,
+.cm-chessboard.skin-kovarna .pieces-layer .piece { filter: drop-shadow(0 0 0.8px rgba(230, 211, 166, 0.9)) drop-shadow(0 0 0.8px rgba(230, 211, 166, 0.6)); }

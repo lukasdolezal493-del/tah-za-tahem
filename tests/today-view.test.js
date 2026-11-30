@@ -36,15 +36,21 @@ describe('renderToday', () => {
     expect(html).toContain('href="#dnes/ulohy"');
     expect(html).toContain('3 úlohy navíc');
     expect(html).toContain('Nic nevisí');
-    // Začít = první nesplněný úkol (Zahájení)
-    expect(html).toMatch(/class="btn btn-primary[^"]*" href="#dril"[^>]*>Začít/);
+    // Do boje = první nesplněný úkol (Zahájení)
+    expect(html).toMatch(/class="btn btn-primary[^"]*" href="#dril"[^>]*>Do boje/);
+  });
+  test('Dnešní výprava a prapor stupně s římským číslem', () => {
+    const html = renderToday({ streak: { length: 1, freezes: 0, broken: false }, xp: 0, dayXp: 0, stage: { n: 2, title: 'Vidličky', elo: 1000 }, stageInfo: 'Zkouška za 2 dny', tasks: TASKS, partieChecking: false });
+    expect(html).toContain('<h2 class="page-title">Dnešní výprava</h2>');
+    expect(html).toMatch(/<a class="stage-banner" href="#cesta"[^>]*>[\s\S]*?<b>II<\/b>[\s\S]*?Vidličky/);
+    expect(html).toContain('Zkouška za 2 dny');
   });
   test('přerušená série a plný den', () => {
     const done = TASKS.map((t) => ({ ...t, done: true, count: t.target }));
     const html = renderToday({ streak: { length: 0, freezes: 0, broken: true }, xp: 90, dayXp: 90, stage: { n: 1, title: 'Nic nevisí' }, tasks: done, partieChecking: false });
     expect(html).toContain('Plný den! +30');
     expect(html).toContain('Série se přerušila');
-    expect(html).not.toContain('>Začít');
+    expect(html).not.toContain('>Do boje');
   });
   test('úkol Partie vede na Partie, při zjišťování bez tlačítka', () => {
     const t = [TASKS[0], TASKS[1], { id: 'partie', kind: 'partie', label: 'Partie: rozbor nové partie', count: 0, target: 1, done: false }];

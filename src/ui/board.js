@@ -6,6 +6,8 @@ import 'cm-chessboard/assets/chessboard.css';
 import 'cm-chessboard/assets/extensions/arrows/arrows.css';
 import 'cm-chessboard/assets/extensions/markers/markers.css';
 import 'cm-chessboard/assets/extensions/promotion-dialog/promotion-dialog.css';
+import '../board-skins.css';
+import { loadBoardSkin } from './board-skin.js';
 import { Chess } from 'chess.js';
 
 /**
@@ -17,7 +19,7 @@ export function createBoard(el, { getFen, onMove, canMove, orientation = 'w' }) 
     position: getFen(),
     orientation: orientation === 'b' ? COLOR.black : COLOR.white,
     assetsUrl: import.meta.env.BASE_URL + 'cm/',
-    style: { pieces: { file: 'pieces/standard.svg' }, animationDuration: 200 },
+    style: { cssClass: 'skin-' + loadBoardSkin(), pieces: { file: 'pieces/standard.svg' }, animationDuration: 200 },
     extensions: [{ class: Arrows }, { class: Markers, props: { autoMarkers: null } }, { class: PromotionDialog }],
   });
 

@@ -106,6 +106,15 @@ describe('cesta', () => {
     expect(html).toContain('href="#cesta/zkouska"');
     expect(html).toContain('950');
   });
+  test('stupně s římským číslem, zamčené řetězem', () => {
+    const s = st({ stage: 2, stageDays: 3, passed: { 1: '2026-11-20' } });
+    const html = renderPath({ state: s, status: { canStart: false, reason: 'malo-dni', daysNeeded: 2, extra: { ok: true } } });
+    expect(html).toContain('<span class="stage-num">I</span>');
+    expect(html).toContain('<span class="stage-num">VII</span>');
+    expect(html).toMatch(/stage-done"><span class="stage-mark">✓/);
+    expect(html.split('<span class="stage-mark">⛓</span>').length - 1).toBe(5);
+    expect(html).not.toContain('🔒');
+  });
   test('důvody, proč zkouška nejde', () => {
     const s = st({ stage: 1, stageDays: 1 });
     expect(renderPath({ state: s, status: { canStart: false, reason: 'malo-dni', daysNeeded: 2, extra: { ok: true } }, realElo: null })).toContain('ještě 2');

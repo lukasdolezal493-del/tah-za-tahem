@@ -1,21 +1,44 @@
+/* Vzhled „Válečná kronika“ (spec docs/superpowers/specs/2026-11-30-vzhled-design.md) */
 :root {
-  --bg: #f6f3ee;
-  --card: #ffffff;
-  --text: #1f1d1a;
-  --muted: #6b665e;
-  --accent: #2f6f4f;
-  --border: #ddd6cb;
-  --vyborny: #1f8a4c;
-  --dobry: #5a9e3a;
-  --nepresnost: #c99a10;
-  --chyba: #d9661c;
-  --hruba: #c0392b;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --bg-top: #24150e;
+  --bg: #120a06;
+  --card: #2e1d13;
+  --card-2: #24160f;
+  --card-border: #5a3d22;
+  --border: #5a3d22;
+  --frame: #6b4a1e;
+  --text: #eadcbc;
+  --muted: #b89c6a;
+  --gold: #e8c66a;
+  --gold-soft: #d9b65e;
+  --gold-dark: #c9a24a;
+  --blood: #a32020;
+  --blood-dark: #6b1010;
+  --steel: #2c4a6b;
+  --fire: #e8a23a;
+  --accent: #d9b65e;
+  /* barvy hodnocení: bílý text na nich má kontrast ≥ 4.5 : 1 */
+  --vyborny: #1d7a44;
+  --dobry: #44782a;
+  --nepresnost: #8a6a08;
+  --chyba: #b04c12;
+  --hruba: #b02a20;
+  --font-head: 'Grenze Gotisch', 'Cinzel', Georgia, serif;
+  --font-label: 'Cinzel', Georgia, serif;
+  --font-body: 'Crimson Pro', Georgia, 'Times New Roman', serif;
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.45;
   color: var(--text);
   background: var(--bg);
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { margin: 0; }
+body { margin: 0; min-height: 100vh; background: linear-gradient(var(--bg-top), var(--bg) 480px) var(--bg); }
+a { color: var(--gold-soft); }
+h1, h2, h3, .page-title, .lesson-title { font-family: var(--font-head); font-weight: 800; color: var(--gold); line-height: 1.1; text-wrap: balance; }
+h3 { font-weight: 600; }
+strong, b { color: inherit; }
 .top { padding: 12px 16px 4px; }
 .top h1 { margin: 0; font-size: 1.4rem; }
 .sub { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
@@ -25,19 +48,23 @@ body { margin: 0; }
 .side { width: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
 .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .btn {
-  min-height: 44px; min-width: 44px; padding: 8px 14px; font-size: 1rem;
-  border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--text); cursor: pointer;
+  min-height: 44px; min-width: 44px; padding: 8px 22px; font-size: 0.85rem;
+  font-family: var(--font-label); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  border: 2px solid var(--frame); border-radius: 0; background: var(--card); color: var(--gold-soft); cursor: pointer;
+  clip-path: polygon(4% 0, 96% 0, 100% 50%, 96% 100%, 4% 100%, 0 50%);
 }
 .btn:active { transform: translateY(1px); }
-.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-primary { min-height: 48px; background: linear-gradient(var(--blood), var(--blood-dark)); color: #f3dc92; border-color: var(--gold-soft); letter-spacing: 0.15em; }
+.btn:focus-visible { border-color: var(--gold); filter: brightness(1.25); outline: none; }
+.tab:focus-visible, .chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .moves { color: var(--muted); font-size: 0.95rem; min-height: 1.2em; word-break: break-word; }
-.panel, .line { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+.panel, .line { background: var(--card); border: 1px solid var(--border); border-radius: 2px; padding: 14px 16px; }
 .line { border-color: var(--accent); }
 .line-title { font-weight: 700; margin-bottom: 4px; }
 .line-moves { font-size: 1.05rem; }
 .opening { font-size: 0.95rem; color: var(--muted); margin-bottom: 8px; }
-.eco { display: inline-block; font-size: 0.75rem; padding: 1px 6px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); }
-.grade { display: inline-block; font-weight: 700; color: #fff; padding: 6px 12px; border-radius: 999px; margin-bottom: 6px; }
+.eco { display: inline-block; font-size: 0.75rem; padding: 1px 6px; border-radius: 2px; background: var(--bg); border: 1px solid var(--border); }
+.grade { display: inline-block; font-weight: 700; color: #fff; padding: 6px 12px; border-radius: 2px; margin-bottom: 6px; }
 .grade-vyborny { background: var(--vyborny); }
 .grade-dobry { background: var(--dobry); }
 .grade-nepresnost { background: var(--nepresnost); }
@@ -56,7 +83,7 @@ body { margin: 0; }
 }
 .reasons { margin: 8px 0; padding-left: 20px; line-height: 1.45; }
 .reasons li { margin-bottom: 6px; }
-.better { background: #eaf4ee; border-left: 4px solid var(--accent); padding: 8px 12px; border-radius: 6px; line-height: 1.45; }
+.better { background: #eaf4ee; border-left: 4px solid var(--accent); padding: 8px 12px; border-radius: 2px; line-height: 1.45; }
 .glossary { margin-top: 12px; }
 .glossary summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--accent); font-weight: 600; }
 .glossary dt { font-weight: 700; margin-top: 6px; }
@@ -65,15 +92,15 @@ body { margin: 0; }
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .brand h1 { margin: 0; }
 .tabs { display: flex; gap: 6px; }
-.tab { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--text); text-decoration: none; font-weight: 600; }
+.tab { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 2px; border: 1px solid var(--border); background: var(--card); color: var(--text); text-decoration: none; font-weight: 600; }
 .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 .view-hint { max-width: 1100px; margin: 4px auto 0; padding: 0 16px; color: var(--muted); font-size: 0.9rem; }
 .page { max-width: 1100px; margin: 0 auto; padding: 8px 12px 32px; }
 .page-title { margin: 8px 0 4px; }
 .lesson-group h2 { font-size: 1.05rem; margin: 18px 0 8px; color: var(--muted); }
 .lesson-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.lesson-link { display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 10px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; color: var(--text); text-decoration: none; font-weight: 600; }
-.mastery { font-size: 0.85rem; color: var(--accent); background: #eaf4ee; padding: 2px 8px; border-radius: 999px; }
+.lesson-link { display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 10px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 2px; color: var(--text); text-decoration: none; font-weight: 600; }
+.mastery { font-size: 0.85rem; color: var(--accent); background: #eaf4ee; padding: 2px 8px; border-radius: 2px; }
 .back { display: inline-flex; min-height: 44px; align-items: center; color: var(--accent); text-decoration: none; font-weight: 600; }
 .lesson-title { margin: 4px 0 8px; }
 .intro { line-height: 1.5; }
@@ -85,17 +112,17 @@ body { margin: 0; }
 .lesson-nav { margin: 0 0 8px; }
 .lesson-nav .btn { flex: 1; font-size: 1.3rem; min-height: 52px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { min-height: 44px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); cursor: pointer; font-size: 0.9rem; }
+.chip { min-height: 44px; padding: 6px 12px; border-radius: 2px; border: 1px solid var(--border); background: var(--card); cursor: pointer; font-size: 0.9rem; }
 .chip.active { border-color: var(--accent); background: #eaf4ee; font-weight: 700; }
 .chip-past { border-style: dashed; }
 .moves-list { line-height: 2; }
 .moves-list .num { color: var(--muted); margin-left: 4px; }
-.mv { border: none; background: transparent; padding: 4px 6px; border-radius: 6px; font-size: 1rem; cursor: pointer; min-height: 36px; }
+.mv { border: none; background: transparent; padding: 4px 6px; border-radius: 2px; font-size: 1rem; cursor: pointer; min-height: 36px; }
 .mv.current { background: var(--accent); color: #fff; }
-.comment { min-height: 3em; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; line-height: 1.45; }
+.comment { min-height: 3em; background: var(--card); border: 1px solid var(--border); border-radius: 2px; padding: 10px 12px; line-height: 1.45; }
 .summary { color: var(--muted); }
-.trap-note { background: #fff4e0; border-left: 4px solid var(--nepresnost); padding: 8px 12px; border-radius: 6px; }
-.fb { padding: 8px 12px; border-radius: 8px; line-height: 1.45; }
+.trap-note { background: #fff4e0; border-left: 4px solid var(--nepresnost); padding: 8px 12px; border-radius: 2px; }
+.fb { padding: 8px 12px; border-radius: 2px; line-height: 1.45; }
 .fb-ok { background: #eaf4ee; }
 .fb-wrong { background: #fdecea; }
 .fb-info { background: #eef1f6; }
@@ -115,10 +142,10 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .tab { padding: 0 14px; }
 .nick-form label { display: block; font-weight: 600; margin: 8px 0 4px; }
 .nick-row { display: flex; gap: 8px; flex-wrap: wrap; }
-.nick-row input { flex: 1 1 200px; min-height: 44px; font-size: 1rem; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; }
+.nick-row input { flex: 1 1 200px; min-height: 44px; font-size: 1rem; padding: 8px 12px; border: 1px solid var(--border); border-radius: 2px; }
 .btn[disabled] { opacity: 0.6; cursor: default; }
 .game-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
-.game-row { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; color: var(--text); font-size: 1rem; text-align: left; cursor: pointer; }
+.game-row { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 2px; color: var(--text); font-size: 1rem; text-align: left; cursor: pointer; }
 .g-color { flex: 0 0 18px; height: 18px; border-radius: 4px; border: 2px solid var(--text); }
 .g-w { background: #fff; }
 .g-b { background: #1f1d1a; }
@@ -131,26 +158,26 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .g-res-remiza { color: var(--muted); }
 .paste { margin-top: 20px; }
 .paste summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--accent); font-weight: 600; }
-.paste textarea { width: 100%; font: inherit; font-size: 0.9rem; padding: 8px; border: 1px solid var(--border); border-radius: 10px; }
+.paste textarea { width: 100%; font: inherit; font-size: 0.9rem; padding: 8px; border: 1px solid var(--border); border-radius: 2px; }
 .color-pick { border: none; padding: 0; margin: 8px 0; display: flex; gap: 16px; align-items: center; }
 .color-pick legend { float: left; margin-right: 8px; font-weight: 600; }
 .color-pick label { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
 .game-box { border-color: var(--accent); }
 .game-title { font-weight: 700; margin-bottom: 4px; }
 .box-h { font-size: 0.95rem; margin: 12px 0 4px; color: var(--muted); }
-.mv-link { border: none; background: #eaf4ee; color: var(--text); padding: 4px 8px; border-radius: 6px; font-size: 1rem; font-weight: 700; cursor: pointer; min-height: 36px; }
+.mv-link { border: none; background: #eaf4ee; color: var(--text); padding: 4px 8px; border-radius: 2px; font-size: 1rem; font-weight: 700; cursor: pointer; min-height: 36px; }
 .mv-link.current { background: var(--accent); color: #fff; }
 .moments { padding-left: 20px; margin: 4px 0; line-height: 2.2; }
-.km { font-size: 0.85rem; font-weight: 700; color: #fff; padding: 2px 8px; border-radius: 999px; }
+.km { font-size: 0.85rem; font-weight: 700; color: #fff; padding: 2px 8px; border-radius: 2px; }
 .km-chyba { background: var(--chyba); }
 .km-hruba { background: var(--hruba); }
 .moves.moves-list { color: var(--text); }
-.moves.moves-list { position: relative; max-height: 8.5em; overflow-y: auto; padding: 4px 2px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
+.moves.moves-list { position: relative; max-height: 8.5em; overflow-y: auto; padding: 4px 2px; border: 1px solid var(--border); border-radius: 2px; background: var(--card); }
 .pair { white-space: nowrap; display: inline-block; }
 .fb-title { font-weight: 600; margin: 8px 0 2px; }
 .fallback { margin: 0 0 6px; padding-left: 20px; line-height: 1.45; }
 /* --- část A: repertoár --- */
-.rep-slot { border: 1px solid var(--border); border-radius: 12px; background: var(--card); margin: 12px 0; padding: 8px 14px 10px; }
+.rep-slot { border: 1px solid var(--border); border-radius: 2px; background: var(--card); margin: 12px 0; padding: 8px 14px 10px; }
 .rep-slot legend { font-weight: 700; padding: 0 6px; }
 .rep-slot .hint { margin: 2px 0 6px; }
 .rep-opt { display: flex; align-items: center; gap: 8px; min-height: 44px; }
@@ -169,7 +196,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .streak-fire { font-weight: 800; font-size: 1.4rem; }
 .streak-broken { color: var(--muted); }
 .task-list { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
-.task { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+.task { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 2px; }
 .task-ok { background: #eaf4ee; border-color: var(--accent); }
 .task-mark { font-size: 1.3rem; width: 1.4em; text-align: center; color: var(--accent); }
 .task-body { flex: 1; display: flex; flex-direction: column; }
@@ -184,15 +211,15 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   .tab { flex: 0 0 auto; }
 }
 /* --- rozbor: jak potrestat chybu soupeře --- */
-.punish { background: #fff6e5; border-left: 4px solid var(--chyba); padding: 8px 12px; border-radius: 6px; margin: 8px 0; line-height: 1.45; }
+.punish { background: #fff6e5; border-left: 4px solid var(--chyba); padding: 8px 12px; border-radius: 2px; margin: 8px 0; line-height: 1.45; }
 .punish p { margin: 4px 0; }
 .punish .btn { margin-top: 6px; }
 /* --- program etapa 3: stupně, Cesta, zkouška --- */
-.stage-card { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 14px; margin: 8px 0; background: var(--card); border: 1px solid var(--accent); border-radius: 12px; color: var(--text); text-decoration: none; }
+.stage-card { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 14px; margin: 8px 0; background: var(--card); border: 1px solid var(--accent); border-radius: 2px; color: var(--text); text-decoration: none; }
 .stage-card-main { flex: 1; display: flex; flex-direction: column; }
 .stage-card-go { color: var(--accent); font-weight: 700; white-space: nowrap; }
 .stage-list { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
-.stage { display: flex; gap: 10px; padding: 10px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+.stage { display: flex; gap: 10px; padding: 10px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 2px; }
 .stage-mark { font-size: 1.2rem; width: 1.4em; text-align: center; }
 .stage-body { flex: 1; display: flex; flex-direction: column; gap: 4px; }
 .stage-body .btn { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; }
@@ -204,3 +231,108 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .real-elo { font-size: 1.05rem; }
 .exam-result h3 { margin: 8px 0 4px; }
 .exam-result .btn { min-height: 48px; display: inline-flex; align-items: center; text-decoration: none; margin-top: 8px; }
+/* --- vzhled: karty, formuláře, čipy (ostré rohy, tmavé) --- */
+.panel, .line, .comment, .task, .lesson-link, .game-row, .stage, .stage-card, .rep-slot { background: var(--card); border: 1px solid var(--card-border); color: var(--text); }
+.line, .game-box { border-color: var(--frame); }
+.line-title, .game-title { font-family: var(--font-label); font-weight: 800; color: var(--gold); letter-spacing: 0.04em; }
+.chip { background: var(--card); border: 1px solid var(--card-border); color: var(--text); font-family: var(--font-body); font-size: 0.95rem; }
+.chip.active { border-color: var(--gold-soft); background: #3a2616; color: var(--gold); font-weight: 600; }
+.eco { background: var(--card-2); border-color: var(--card-border); color: var(--muted); }
+input, textarea, select { background: var(--card-2) !important; color: var(--text) !important; border: 1px solid var(--frame) !important; border-radius: 2px; font-family: var(--font-body); }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--gold) !important; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--blood); width: 20px; height: 20px; }
+.hint, .loading, .summary, .sub, .opening, .moves, .g-meta, .stage-elo, .task-count, .credit { color: var(--muted); }
+.mastery { background: #3a2616; color: var(--gold); font-family: var(--font-label); font-weight: 600; font-size: 0.75rem; }
+.back { color: var(--gold-soft); font-family: var(--font-label); font-weight: 600; font-size: 0.85rem; letter-spacing: 0.05em; }
+.lesson-link { font-family: var(--font-body); font-size: 1.05rem; }
+.lesson-group h2 { font-family: var(--font-label); font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.glossary summary, .paste summary { color: var(--gold-soft); font-family: var(--font-label); font-weight: 600; font-size: 0.9rem; }
+.glossary dd { color: var(--muted); }
+.share { color: var(--gold); }
+/* --- vzhled: hlavička a záložky (na mobilu spodní lišta) --- */
+.top { border-bottom: 1px solid var(--card-border); padding: 12px 16px 10px; }
+.brand h1 { font-family: var(--font-label); font-weight: 800; font-size: 0.85rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+.brand .sub { display: none; }
+.tab { background: transparent; border: none; border-bottom: 3px solid transparent; border-radius: 0; color: var(--gold-soft); font-family: var(--font-label); font-weight: 600; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.tab.active { background: transparent; color: var(--gold); border-color: var(--blood); }
+.tab-ic { display: none; }
+@media (max-width: 599px) {
+  body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  #nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #0d0704; border-top: 2px solid var(--frame); padding-bottom: env(safe-area-inset-bottom); }
+  .tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; overflow: visible; }
+  .tab { flex-direction: column; justify-content: center; min-height: 58px; padding: 4px 0; font-size: 0.6rem; letter-spacing: 0.04em; color: #9c8458; border: none; }
+  .tab.active { color: var(--gold); }
+  .tab-ic { display: block; font-family: 'Segoe UI Symbol', 'DejaVu Sans', serif; font-size: 1.25rem; line-height: 1.15; font-variant-emoji: text; }
+  .tab.active .tab-ic { text-shadow: 0 0 8px var(--fire); }
+}
+/* --- vzhled: Dnes (prapor stupně, série, úkoly) --- */
+#view-dnes .page-title { font-size: 2rem; margin: 14px 0 6px; }
+.stage-banner { float: right; width: 74px; margin: 6px 0 8px 12px; padding: 8px 4px 20px; text-align: center; text-decoration: none; color: #f3d27a;
+  background: linear-gradient(#a01d1d, #5e0c0c); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%); }
+.stage-banner .sb-lbl { display: block; font-family: var(--font-label); font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase; }
+.stage-banner b { display: block; font-family: var(--font-label); font-weight: 800; font-size: 1.7rem; line-height: 1.1; color: #f3d27a; }
+.stage-banner em { display: block; font-style: normal; font-family: var(--font-label); font-size: 0.55rem; line-height: 1.25; text-transform: uppercase; overflow-wrap: anywhere; }
+.streak { font-family: var(--font-label); font-weight: 600; font-size: 0.85rem; letter-spacing: 0.04em; color: var(--muted); }
+.streak-fire { font-family: var(--font-label); font-weight: 800; color: var(--fire); font-size: 1.3rem; }
+.stage-card { clear: both; border-color: var(--frame); }
+.stage-card-main strong { font-family: var(--font-label); font-weight: 800; color: var(--gold); font-size: 0.95rem; }
+.stage-card-go, .task-done { color: var(--gold-soft); font-family: var(--font-label); font-size: 0.85rem; }
+.task-list { clear: both; }
+.task { font-weight: 600; }
+.task-ok { background: var(--card); border-color: var(--gold-dark); }
+.task-ok .task-body { color: #b8a47c; }
+.task-mark { color: var(--gold-soft); font-family: var(--font-label); font-weight: 800; }
+.task .btn { padding: 6px 16px; font-size: 0.95rem; }
+/* --- vzhled: Cesta a zkouška --- */
+.stage { align-items: flex-start; }
+.stage-mark { order: 2; color: var(--gold-soft); font-family: var(--font-label); font-weight: 800; }
+.stage-num { display: inline-block; min-width: 2.2em; font-family: var(--font-label); font-weight: 800; font-size: 1.1rem; color: var(--gold); }
+.stage-body strong { font-size: 1.05rem; }
+.stage-done { background: var(--card); border-color: var(--gold-dark); }
+.stage-current { border: 2px solid var(--blood); background: #3a1d14; }
+.stage-locked { opacity: 0.5; }
+.stage-status { color: var(--text); }
+.real-elo strong { font-family: var(--font-label); color: var(--gold); }
+.exam-result h3 { font-size: 1.5rem; }
+/* --- vzhled: tmavé boxy s barevným proužkem, hodnocení, zápis tahů --- */
+button, input, textarea, select { font: inherit; }
+.better, .trap-note, .punish, .fb, .fb-ok, .fb-wrong, .fb-info { background: var(--card-2); color: var(--text); border-left: 4px solid var(--gold-dark); border-radius: 0; }
+.better, .fb-ok { border-left-color: var(--gold-dark); }
+.trap-note, .fb-wrong { border-left-color: var(--blood); }
+.punish { border-left-color: #d9661c; }
+.fb-info { border-left-color: var(--steel); }
+.better b, .better strong, .punish strong, .trap-note strong { color: var(--gold); }
+.grade, .km { font-family: var(--font-label); font-weight: 800; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; border-radius: 0; }
+.grade-mat { background: #1a1410; border: 1px solid var(--gold-dark); color: var(--gold); }
+.grade-pat { background: #5a4a3a; }
+.sentence { font-size: 1.1rem; }
+.mv { font-family: var(--font-body); color: var(--text); font-size: 1.05rem; }
+.mv.current, .mv-link.current { background: linear-gradient(var(--blood), var(--blood-dark)); color: #f3dc92; }
+.mv-link { background: #3a2616; color: var(--gold); }
+.moves-list .num { color: var(--muted); }
+.moves.moves-list { background: var(--card-2); border-color: var(--card-border); }
+.result-ok { color: #7fbf5a; }
+.result-near { color: #e0b23a; }
+.result-fail { color: #ff7a6a; }
+.g-res-vyhra { color: #9fcf6a; }
+.g-res-prohra { color: #ff7a6a; }
+.g-res-remiza { color: var(--muted); }
+.g-color { border-color: var(--gold-soft); border-radius: 0; }
+.g-w { background: #f3e6c4; }
+.g-b { background: #120a06; }
+.game-row { font-family: var(--font-body); }
+.rep-slot legend { font-family: var(--font-label); font-weight: 800; color: var(--gold); font-size: 0.9rem; }
+.rep-none { color: var(--muted); }
+.error { color: #ff7a6a; }
+.intro, .plan, .comment, .reasons, .fallback, .glossary dd, .puzzle-msg { font-size: 1.0625rem; line-height: 1.45; }
+dialog, .cm-chessboard .promotion-dialog { color: var(--text); }
+@media (min-width: 600px) { .tab-ic { display: none; } }
+/* Cinzel kreslí malá písmena jako kapitálky → šachový zápis (e4, De7) by se zkomolil.
+   Kde může být zápis tahů, je knižní písmo bez převodu na velká písmena. */
+.btn { font-family: var(--font-body); font-weight: 600; font-size: 1.05rem; letter-spacing: 0.01em; text-transform: none; }
+.btn-primary { letter-spacing: 0.02em; }
+.btn-big { font-family: var(--font-label); font-weight: 800; font-size: 1.15rem; letter-spacing: 0.15em; text-transform: uppercase; }
+.lesson-group h2 { font-family: var(--font-body); font-weight: 600; font-size: 1rem; letter-spacing: 0.02em; text-transform: none; color: var(--gold-soft); }
+.rep-slot legend, .line-title, .game-title { font-family: var(--font-body); font-weight: 600; letter-spacing: 0; font-size: 1.1rem; }
+.box-h { font-family: var(--font-head); font-weight: 600; font-size: 1.2rem; color: var(--gold); }
+.grade { font-family: var(--font-body); font-weight: 600; font-size: 1rem; letter-spacing: 0.01em; text-transform: none; }
