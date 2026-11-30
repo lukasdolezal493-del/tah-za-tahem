@@ -9,6 +9,8 @@ import { createGamesView } from './games-view.js';
 import { LESSONS, getLesson } from '../lessons/index.js';
 import { loadProgress } from '../drill/srs.js';
 import { mountPuzzles } from './puzzles-view.js';
+import { mountToday } from './today-view.js';
+import { recordEvent, loadToday } from '../program/events.js';
 
 /** Kostra appky: hlavička se záložkami a čtyři pohledy. Rozbor zůstává naživu při přepínání. */
 export function startShell(root) {
@@ -17,6 +19,7 @@ export function startShell(root) {
       <div class="brand"><h1>Tah za tahem</h1><p class="sub">Šachový trenér</p></div>
       <div id="nav"></div>
     </header>
+    <main id="view-dnes" class="page" hidden></main>
     <div id="view-rozbor"></div>
     <main id="view-partie" class="page" hidden></main>
     <main id="view-lekce" class="page" hidden></main>
@@ -24,6 +27,7 @@ export function startShell(root) {
     <main id="view-ulohy" class="page" hidden></main>
     <main id="view-repertoar" class="page" hidden></main>`;
   const views = {
+    dnes: root.querySelector('#view-dnes'),
     rozbor: root.querySelector('#view-rozbor'),
     partie: root.querySelector('#view-partie'),
     lekce: root.querySelector('#view-lekce'),
@@ -31,7 +35,7 @@ export function startShell(root) {
     ulohy: root.querySelector('#view-ulohy'),
     repertoar: root.querySelector('#view-repertoar'),
   };
-  const app = startApp(views.rozbor);
+  const app = startApp(views.rozbor, { onScanned: (m) => recordEvent({ type: 'game', id: m.id, endTime: m.endTime }) });
   const games = createGamesView({
     getDb: app.getDb,
     onOpen: (game) => { app.loadGame(game); location.hash = '#rozbor'; },
@@ -70,6 +74,9 @@ export function startShell(root) {
         views.lekce.innerHTML = '<h2 class="page-title">Lekce</h2><p class="hint">Tvůj repertoár. Přečti si plán, přehraj tahy s komentářem a pak trénuj v drilu.</p>'
           + lessonList('#lekce/');
       }
+    } else if (view === 'dnes') {
+      if (id === 'ulohy') cleanup = mountPuzzles(views.dnes, { theme: loadToday().day.theme, day: true });
+      else cleanup = mountToday(views.dnes);
     } else if (view === 'ulohy') {
       cleanup = mountPuzzles(views.ulohy, { theme: id });
     } else if (view === 'dril') {

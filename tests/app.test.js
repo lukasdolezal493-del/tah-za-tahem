@@ -169,3 +169,21 @@ test('průběh klíčových okamžiků nepřekresluje tlačítka; Nová partie v
   root.querySelector('[data-action="new"]').click();
   expect(boardHooks.orientation).toBe('w');
 });
+
+test('klíčové okamžiky doběhnou → onScanned jen u partie z chess.com (s endTime)', async () => {
+  const calls = [];
+  const root = document.createElement('div');
+  const app = startApp(root, { onScanned: (m) => calls.push(m) });
+  app.loadGame({ ...parseGamePgn('1. e4 e5 2. Nf3 Nc6'), myColor: 'w', title: 'x', meta: { id: 'g1', endTime: 100 } });
+  engineCtl.readyResolve();
+  root.querySelector('[data-action="scan"]').click();
+  await flush();
+  engineCtl.readyResolve();
+  await resolveAll();
+  expect(calls).toEqual([{ id: 'g1', endTime: 100 }]);
+  app.loadGame({ ...parseGamePgn('1. d4 d5 2. c4 e6'), myColor: 'w', title: 'vložená' });
+  root.querySelector('[data-action="scan"]').click();
+  await flush();
+  await resolveAll();
+  expect(calls).toHaveLength(1);
+});

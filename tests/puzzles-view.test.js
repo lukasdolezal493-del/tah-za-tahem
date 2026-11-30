@@ -76,7 +76,7 @@ describe('mountPuzzles', () => {
     await flush();
     expect(calls.arrows).toContain('g7h6');
     boardHooks.onMove('e8h8');
-    expect(el.textContent).toContain('Vyřešeno! +');
+    expect(el.textContent).toContain('Vyřešeno! Rating +');
     expect(el.querySelector('[data-action="puzzle-next"]')).toBeTruthy();
     expect(boardHooks.canMove()).toBe(false);
     expect(JSON.parse(storage.getItem(KEY)).puzzles.solved).toEqual(['pr']);

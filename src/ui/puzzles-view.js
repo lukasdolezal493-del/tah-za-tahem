@@ -2,7 +2,9 @@ import { Chess } from 'chess.js';
 import { THEMES } from '../puzzles/themes.js';
 import { loadTheme } from '../puzzles/loader.js';
 import { startPuzzle, checkMove } from '../puzzles/puzzle.js';
-import { loadProgram, saveProgram, recordPuzzle, nextPuzzle, themeRating } from '../puzzles/progress.js';
+import { loadProgram, saveProgram, recordPuzzle, nextPuzzle, nextFailed, themeRating } from '../puzzles/progress.js';
+import { recordEvent, loadToday } from '../program/events.js';
+import { XP } from '../program/day.js';
 import { createBoard } from './board.js';
 import { describeSan, toCzechSan } from '../chess/notation.js';
 
@@ -25,7 +27,7 @@ export function renderThemeList(state) {
 }
 
 /** Obrazovka úloh: bez tématu seznam, s tématem řešení úloh. */
-export function mountPuzzles(container, { theme, storage, fetchFn, delay = 400 } = {}) {
+export function mountPuzzles(container, { theme, storage, fetchFn, delay = 400, day = false } = {}) {
   container.onclick = null;
   const meta = THEMES.find((t) => t.id === theme);
   if (!meta) {
@@ -47,7 +49,7 @@ export function mountPuzzles(container, { theme, storage, fetchFn, delay = 400 }
   const later = (fn, ms = delay) => timers.push(setTimeout(fn, ms));
   const stopTimers = () => { timers.forEach(clearTimeout); timers = []; };
 
-  container.innerHTML = `<a class="back" href="#ulohy">← Všechna témata</a>
+  container.innerHTML = `${day ? '<a class="back" href="#dnes">← Zpět na Dnes</a>' : '<a class="back" href="#ulohy">← Všechna témata</a>'}
 <div class="lesson-play"><div id="puzzle-board" class="board"></div>
 <div class="lesson-side panel"><h2 class="lesson-title">${esc(meta.title)}</h2>
 <div id="puzzle-msg" class="puzzle-msg"></div><div id="puzzle-actions" class="puzzle-actions"></div>
@@ -80,14 +82,18 @@ export function mountPuzzles(container, { theme, storage, fetchFn, delay = 400 }
     $('puzzle-msg').innerHTML = text;
     $('puzzle-actions').innerHTML = actions;
     const r = themeRating(loadProgram(storage), theme);
-    $('puzzle-rating').textContent = phase === 'loading' || phase === 'error' ? '' : `Tvůj rating v tématu: ${r}${pz ? ` · úloha ${pz.rating}` : ''}`;
+    $('puzzle-rating').textContent = phase === 'loading' || phase === 'error' ? '' : `Tvůj rating v tématu: ${r}${pz ? ` · úloha ${pz.rating}` : ''}${day ? ` · dnes dohráno ${loadToday({ storage }).day.puzzles}` : ''}`;
   }
 
   /** Zapíše výsledek, vrátí změnu ratingu. */
+  let xpGain = 0;
   function record(solved, clean) {
     const before = loadProgram(storage);
+    const firstSeen = !before.puzzles.solved.includes(pz.id) && !before.puzzles.failed.includes(pz.id);
     const after = recordPuzzle(before, theme, pz, { solved, clean });
     saveProgram(after, storage);
+    recordEvent({ type: 'puzzle', theme, id: pz.id, solved, clean, firstSeen, day }, { storage });
+    xpGain = solved && clean && firstSeen ? XP.puzzle : 0;
     return themeRating(after, theme) - themeRating(before, theme);
   }
 
@@ -108,7 +114,7 @@ export function mountPuzzles(container, { theme, storage, fetchFn, delay = 400 }
       phase = 'solved';
       msg = hinted
         ? '<p class="fb fb-ok">Vyřešeno s nápovědou — rating se nemění.</p>'
-        : `<p class="fb fb-ok">Vyřešeno! +${d}</p>`;
+        : `<p class="fb fb-ok">Vyřešeno! Rating +${d}${xpGain ? ` · ⭐ +${xpGain} bodů` : ''}</p>`;
       board.setPosition(endFen, false);
       board.clearArrows();
     } else {
@@ -143,7 +149,16 @@ export function mountPuzzles(container, { theme, storage, fetchFn, delay = 400 }
   }
 
   function startNext(pool) {
-    pz = nextPuzzle(pool, loadProgram(storage), theme);
+    const st = loadProgram(storage);
+    if (day && loadToday({ storage }).day.theme !== theme) {
+      // obrazovka zůstala otevřená přes půlnoc: nový den má jiné téma
+      phase = 'empty';
+      $('puzzle-msg').innerHTML = '<p class="fb fb-info">Začal nový den s novým tématem.</p>';
+      $('puzzle-actions').innerHTML = '<a class="btn btn-primary" href="#dnes">Na dnešní trénink</a>';
+      return;
+    }
+    // trénink dne: první úloha = dřív nevyřešená (opakování chyb)
+    pz = (day && !loadToday({ storage }).day.repeatDone && nextFailed(pool, st, theme)) || nextPuzzle(pool, st, theme);
     if (!pz) { phase = 'empty'; render(); return; }
     ply = 0; hinted = false; msg = ''; endFen = null; phase = 'play';
     const s = startPuzzle(pz);

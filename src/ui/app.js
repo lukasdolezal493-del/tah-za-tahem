@@ -37,7 +37,7 @@ const LAYOUT = `
   </main>`;
 
 /** Rozbor. Vrací { loadGame } pro otevření partie z chess.com. */
-export function startApp(root) {
+export function startApp(root, { onScanned = () => {} } = {}) {
   root.innerHTML = LAYOUT;
   const $ = (id) => root.querySelector('#' + id);
   const state = { fens: [START], moves: [], idx: 0, line: null, engineError: false, db: null, game: null };
@@ -142,14 +142,14 @@ export function startApp(root) {
   }
 
   /** Otevře partii: tahy, pozice a moje barva. */
-  function loadGame({ fens, uci, sanEn, myColor, title }) {
+  function loadGame({ fens, uci, sanEn, myColor, title, meta = null }) {
     clearGame();
     state.fens = fens;
     state.moves = uci.map((u, i) => ({ uci: u, san: toCzechSan(sanEn[i]), review: null, loading: false }));
     const { choice } = loadChoice();
     const mine = selectedLessons(LESSONS, choice).filter((l) => l.color === myColor);
     const deviation = findDeviation(mine, { fens, uci, sanEn, myColor }, { stats: STATS, choice });
-    state.game = { title, myColor, deviation, moments: null, scan: null, scanError: '', branched: null, fens, moves: state.moves, signal: null };
+    state.game = { title, myColor, deviation, moments: null, scan: null, scanError: '', branched: null, fens, moves: state.moves, signal: null, meta };
     board.setOrientation(myColor);
     goTo(0);
   }
@@ -182,6 +182,7 @@ export function startApp(root) {
         },
       });
       g.moments = pickKeyMoments(scores, g.fens);
+      if (g.meta && Number.isFinite(g.meta.endTime)) onScanned(g.meta);
     } catch (e) {
       if (e.message !== 'zruseno') g.scanError = 'Partii se nepodařilo projít. Zkus to znovu.';
       if (e.message !== 'zruseno') dropScanEngine();

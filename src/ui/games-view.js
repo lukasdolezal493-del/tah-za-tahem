@@ -118,7 +118,7 @@ export function createGamesView({ onOpen, fetch: fetchFn = (...a) => globalThis.
   function open(game) {
     try {
       const p = parseGamePgn(game.pgn);
-      onOpen({ ...p, myColor: game.myColor, title: gameTitle(game) });
+      onOpen({ ...p, myColor: game.myColor, title: gameTitle(game), meta: { id: game.id, endTime: game.endTime } });
     } catch (e) {
       state.error = e.message;
       render();

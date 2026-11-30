@@ -1,4 +1,5 @@
 const TABS = [
+  { id: 'dnes', label: 'Dnes' },
   { id: 'rozbor', label: 'Rozbor' },
   { id: 'partie', label: 'Partie' },
   { id: 'lekce', label: 'Lekce' },
@@ -15,5 +16,5 @@ export function renderNav(active) {
 export function parseHash(hash) {
   const [view, id] = String(hash || '').replace(/^#/, '').split('/');
   const known = TABS.some((t) => t.id === view) || view === 'repertoar';
-  return { view: known ? view : 'rozbor', id: id || null };
+  return { view: known ? view : 'dnes', id: id || null };
 }

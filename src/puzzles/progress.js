@@ -65,3 +65,10 @@ export function nextPuzzle(pool, state, theme) {
   const closest = (list) => list.reduce((best, p) => (!best || Math.abs(p.rating - r) < Math.abs(best.rating - r) ? p : best), null);
   return closest(pool.filter((p) => !solved.has(p.id) && !failed.has(p.id))) ?? closest(pool.filter((p) => failed.has(p.id)));
 }
+
+/** Nevyřešená úloha z poolu tématu nejblíž ratingu (opakování chyb v tréninku dne), jinak null. */
+export function nextFailed(pool, state, theme) {
+  const r = themeRating(state, theme);
+  const failed = new Set(state.puzzles.failed);
+  return pool.filter((p) => failed.has(p.id)).reduce((best, p) => (!best || Math.abs(p.rating - r) < Math.abs(best.rating - r) ? p : best), null);
+}

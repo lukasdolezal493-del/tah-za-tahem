@@ -3,6 +3,7 @@ import { loadProgress, saveProgress, recordResult, pickNext, lessonMastery, line
 import { createBoard } from './board.js';
 import { lineKeys } from './lessons-view.js';
 import { describeSan } from '../chess/notation.js';
+import { recordEvent } from '../program/events.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const RESULT_TEXT = {
@@ -68,6 +69,7 @@ export function mountDrill(container, lesson, stats = {}) {
     if (!drill.state.done) return;
     progress = recordResult(progress, `${lesson.id}:${line.id}`, drill.result());
     saveProgress(progress);
+    recordEvent({ type: 'drill-line' });
   }
 
   function opponentTurn() {
