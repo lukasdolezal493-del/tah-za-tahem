@@ -3,13 +3,16 @@ import { taskProgress, displayStreak, setPartieStatus, dayKey, normalizeProgram,
 import { STAGES } from '../program/stages.js';
 import { loadProgram, saveProgram } from '../puzzles/progress.js';
 import { fetchGames, NICK_KEY } from '../games/chesscom.js';
+import { examStatus } from '../program/exam.js';
+import { selectedMasteries } from '../program/events.js';
+import { shortStatus } from './path-view.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const HREF = { zahajeni: '#dril', ulohy: '#dnes/ulohy', nahrada: '#dnes/ulohy', partie: '#partie' };
 const days = (n) => (n === 1 ? 'den' : n >= 2 && n <= 4 ? 'dny' : 'dní');
 
 /** Obrazovka Dnes (čistá funkce). */
-export function renderToday({ streak, xp, dayXp, stage, tasks, partieChecking }) {
+export function renderToday({ streak, xp, dayXp, stage, stageInfo = '', tasks, partieChecking }) {
   const streakLine = streak.broken
     ? '<p class="streak streak-broken">Série se přerušila — začni dnes novou.</p>'
     : `<p class="streak"><span class="streak-fire">🔥 ${streak.length}</span> ${days(streak.length)} v řadě${streak.freezes ? ` · ❄ ${streak.freezes}× zmražení` : ''}</p>`;
@@ -30,7 +33,8 @@ export function renderToday({ streak, xp, dayXp, stage, tasks, partieChecking })
   else if (doneCount) summary = `<p class="fb fb-info">Série je pro dnešek zachráněná. Dodělej zbytek a dostaneš +${XP.fullDay} za plný den.</p>`;
   return `<h2 class="page-title">Dnes</h2>
 ${streakLine}
-<p class="hint">⭐ ${xp} bodů celkem${dayXp ? ` · dnes +${dayXp}` : ''} · Stupeň ${stage.n}: ${esc(stage.title)}</p>
+<p class="hint">⭐ ${xp} bodů celkem${dayXp ? ` · dnes +${dayXp}` : ''}</p>
+<a class="stage-card" href="#cesta"><span class="stage-card-main"><strong>Stupeň ${stage.n}: ${esc(stage.title)}</strong>${stage.elo ? ` <small>~${stage.elo}</small>` : ''}<span class="hint">${esc(stageInfo)}</span></span><span class="stage-card-go">Cesta →</span></a>
 <ul class="task-list">${items}</ul>
 ${summary}
 ${next ? `<p><a class="btn btn-primary btn-big" href="${HREF[next.kind]}">Začít</a></p>` : ''}
@@ -54,7 +58,7 @@ export function mountToday(container, { storage = defaultStorage(), fetchFn = (.
     const stage = STAGES[state.stage - 1];
     container.innerHTML = renderToday({
       streak: displayStreak(state, dayKey(date)), xp: state.xp, dayXp: state.day.xp,
-      stage, tasks: taskProgress(state), partieChecking: checking,
+      stage, stageInfo: shortStatus(examStatus(state, dayKey(date), { masteries: selectedMasteries(storage) })), tasks: taskProgress(state), partieChecking: checking,
     });
   };
   const settle = (status) => {

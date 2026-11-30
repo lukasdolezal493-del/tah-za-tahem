@@ -10,6 +10,8 @@ import { LESSONS, getLesson } from '../lessons/index.js';
 import { loadProgress } from '../drill/srs.js';
 import { mountPuzzles } from './puzzles-view.js';
 import { mountToday } from './today-view.js';
+import { mountPath } from './path-view.js';
+import { mountExam } from './exam-view.js';
 import { recordEvent, loadToday } from '../program/events.js';
 
 /** Kostra appky: hlavička se záložkami a čtyři pohledy. Rozbor zůstává naživu při přepínání. */
@@ -25,6 +27,7 @@ export function startShell(root) {
     <main id="view-lekce" class="page" hidden></main>
     <main id="view-dril" class="page" hidden></main>
     <main id="view-ulohy" class="page" hidden></main>
+    <main id="view-cesta" class="page" hidden></main>
     <main id="view-repertoar" class="page" hidden></main>`;
   const views = {
     dnes: root.querySelector('#view-dnes'),
@@ -33,6 +36,7 @@ export function startShell(root) {
     lekce: root.querySelector('#view-lekce'),
     dril: root.querySelector('#view-dril'),
     ulohy: root.querySelector('#view-ulohy'),
+    cesta: root.querySelector('#view-cesta'),
     repertoar: root.querySelector('#view-repertoar'),
   };
   const app = startApp(views.rozbor, { onScanned: (m) => recordEvent({ type: 'game', id: m.id, endTime: m.endTime }) });
@@ -77,6 +81,8 @@ export function startShell(root) {
     } else if (view === 'dnes') {
       if (id === 'ulohy') cleanup = mountPuzzles(views.dnes, { theme: loadToday().day.theme, day: true });
       else cleanup = mountToday(views.dnes);
+    } else if (view === 'cesta') {
+      cleanup = id === 'zkouska' ? mountExam(views.cesta) : mountPath(views.cesta);
     } else if (view === 'ulohy') {
       cleanup = mountPuzzles(views.ulohy, { theme: id });
     } else if (view === 'dril') {

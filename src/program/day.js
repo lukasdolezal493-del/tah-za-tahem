@@ -36,7 +36,19 @@ export function normalizeProgram(raw) {
     lastTaskAt: nat(r.lastTaskAt),
     analysedGames: Array.isArray(r.analysedGames) ? r.analysedGames.filter((x) => typeof x === 'string') : [],
     day: normalizeDay(r.day),
+    startedOn: isKey(r.startedOn) ? r.startedOn : null,
+    stageDays: nat(r.stageDays),
+    passed: isObj(r.passed) ? Object.fromEntries(Object.entries(r.passed).filter(([k, v]) => /^[1-7]$/.test(k) && isKey(v))) : {},
+    examTries: isKey(r.examTries) ? r.examTries : null,
+    examRun: normalizeRun(r.examRun),
   };
+}
+
+/** Rozdělaná zkouška z úložiště; neplatná → null. */
+function normalizeRun(x) {
+  if (!isObj(x) || !isKey(x.date) || !Number.isInteger(x.stage) || !Array.isArray(x.ids) || !Array.isArray(x.themes) || !Array.isArray(x.results)) return null;
+  if (x.ids.length !== x.themes.length || x.results.length >= x.ids.length) return null;
+  return { date: x.date, stage: x.stage, ids: x.ids.map(String), themes: x.themes.map(String), results: x.results.map(Boolean) };
 }
 
 const KINDS = { zahajeni: ['zahajeni', 'nahrada'], ulohy: ['ulohy'], partie: ['nezjisteno', 'partie', 'nahrada'] };
@@ -60,10 +72,14 @@ function normalizeDay(d) {
 
 /** Zajistí plán na den `key`. Stejný den → stejný objekt. */
 export function ensureDay(state, key, { hasRepertoire = true } = {}) {
-  if (state.day?.date === key) return state;
+  if (state.day?.date === key && state.startedOn) return state;
+  if (state.day?.date === key) return { ...state, startedOn: key };
   const themes = STAGES[state.stage - 1].themes;
   return {
     ...state,
+    startedOn: state.startedOn ?? key,
+    // rozdělaná zkouška z jiného dne propadne
+    examRun: state.examRun && state.examRun.date !== key ? null : state.examRun,
     day: {
       date: key,
       theme: themes[dayNumber(key) % themes.length],
@@ -151,6 +167,7 @@ export function applyEvent(state, ev, now) {
     d.xp += XP.task;
     s.lastTaskAt = now;
     s.streak = bumpStreak(s.streak, d.date);
+    if (d.done.length === 1) s.stageDays += 1; // první splněný úkol dne = tréninkový den na stupni
   }
   if (!d.full && d.done.length === TASK_IDS.length) {
     d.full = true;

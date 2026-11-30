@@ -187,3 +187,20 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .punish { background: #fff6e5; border-left: 4px solid var(--chyba); padding: 8px 12px; border-radius: 6px; margin: 8px 0; line-height: 1.45; }
 .punish p { margin: 4px 0; }
 .punish .btn { margin-top: 6px; }
+/* --- program etapa 3: stupně, Cesta, zkouška --- */
+.stage-card { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 14px; margin: 8px 0; background: var(--card); border: 1px solid var(--accent); border-radius: 12px; color: var(--text); text-decoration: none; }
+.stage-card-main { flex: 1; display: flex; flex-direction: column; }
+.stage-card-go { color: var(--accent); font-weight: 700; white-space: nowrap; }
+.stage-list { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
+.stage { display: flex; gap: 10px; padding: 10px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+.stage-mark { font-size: 1.2rem; width: 1.4em; text-align: center; }
+.stage-body { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.stage-body .btn { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; }
+.stage-elo { color: var(--muted); font-size: 0.9rem; }
+.stage-done { background: #eaf4ee; border-color: var(--accent); }
+.stage-current { border: 2px solid var(--accent); }
+.stage-locked { opacity: 0.6; }
+.stage-status { margin: 4px 0; }
+.real-elo { font-size: 1.05rem; }
+.exam-result h3 { margin: 8px 0 4px; }
+.exam-result .btn { min-height: 48px; display: inline-flex; align-items: center; text-decoration: none; margin-top: 8px; }
