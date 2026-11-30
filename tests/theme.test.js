@@ -32,8 +32,9 @@ describe('šachovnice a drobnosti po kontrole', () => {
     expect(skins).toMatch(/marker-circle-primary[^}]*drop-shadow\(0 0 0\.5px #e6d3a6\)/);
     expect(skins).toMatch(/\.arrow-info \{[^}]*drop-shadow\(0 0 0\.5px #e6d3a6\) drop-shadow\(0 0 0\.5px #e6d3a6\)/);
   });
-  it('šachovnice nepřetéká (bez margin na SVG)', () => {
-    expect(skins).toMatch(/\.cm-chessboard \{[^}]*width: calc\(100% - 10px\); height: calc\(100% - 10px\); margin: 5px auto/);
+  it('CSS nemění velikost šachovnice (knihovna kreslí v pixelech podle šířky, zmenšení uřízne kraj)', () => {
+    const rule = skins.match(/\.cm-chessboard \{[^}]*\}/)[0];
+    expect(rule).not.toMatch(/width|height|margin|padding/);
   });
   it('tlačítka úkolů na Dnes nejsou drobná', () => {
     expect(css).not.toMatch(/\.task \.btn \{[^}]*font-size: 0\.75rem/);

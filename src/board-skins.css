@@ -1,7 +1,8 @@
 /* Skiny šachovnice (cm-chessboard style.cssClass = 'skin-<název>'). Pergamen je výchozí,
    ostatní jsou budoucí odměny ve sbírce. */
-/* rám jako stín; šachovnice je o 10 px menší a uprostřed, aby rám nepřetékal */
-.cm-chessboard { box-shadow: 0 0 0 2px #1a1410, 0 0 0 5px var(--skin-frame, #6b4a1e), 0 8px 24px rgba(0, 0, 0, 0.55); width: calc(100% - 10px); height: calc(100% - 10px); margin: 5px auto; display: block; }
+/* rám jako stín kolem šachovnice; NEMĚNIT velikost ani okraje — knihovna kreslí v pixelech
+   podle šířky okolí a zmenšení by uřízlo spodní řadu a pravý sloupec */
+.cm-chessboard { box-shadow: 0 0 0 2px #1a1410, 0 0 0 5px var(--skin-frame, #6b4a1e), 0 8px 24px rgba(0, 0, 0, 0.55); }
 .cm-chessboard .coordinates .coordinate { font-family: 'Crimson Pro', Georgia, serif; font-weight: 600; }
 
 .cm-chessboard.skin-pergamen { --skin-frame: #6b4a1e; }
