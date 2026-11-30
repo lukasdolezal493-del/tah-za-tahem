@@ -13,12 +13,16 @@ import protiStredoveHre from './data/proti-stredove-hre.js';
 import protiOvcakovi from './data/proti-ovcakovi.js';
 import odmitnutyDamskyGambit from './data/odmitnuty-damsky-gambit.js';
 import protiLondynskemu from './data/proti-londynskemu.js';
+import jobavaLondon from './data/jobava-london.js';
+import caroKann from './data/caro-kann.js';
+import kralovskaIndicka from './data/kralovska-indicka.js';
 
 /** Všechny lekce v pořadí, v jakém se ukazují. */
 export const LESSONS = [
   skotska,
   stredovaHra,
   strelcovaHra,
+  jobavaLondon,
   protiSicilske,
   protiFrancouzske,
   protiCaroKann,
@@ -29,8 +33,10 @@ export const LESSONS = [
   protiKralovskemuGambitu,
   protiStredoveHre,
   protiOvcakovi,
+  caroKann,
   odmitnutyDamskyGambit,
   protiLondynskemu,
+  kralovskaIndicka,
 ];
 
 export function getLesson(id) {

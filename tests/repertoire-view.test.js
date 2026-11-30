@@ -15,7 +15,7 @@ test('obrazovka repertoáru: zaškrtávátka, zaškrtnuté možnosti, prázdný 
   expect(html).not.toContain('cokoliv jiného');
   expect(html).toMatch(/type="checkbox" name="bile-e5" value="skotska" checked/);
   expect(html).not.toMatch(/name="cerne-d4" value="d5" checked/);
-  expect((html.match(/tohle nehraješ/g) ?? []).length).toBe(1);
+  expect((html.match(/tohle nehraješ/g) ?? []).length).toBe(2); // cerne-d4 + nový bile-d4 (defaultOff)
   expect(html).not.toContain('type="radio"');
 });
 
@@ -68,4 +68,16 @@ test('odškrtnutí posledního políčka hned ukáže „nehraješ“, zaškrtnu
   box.checked = true;
   box.dispatchEvent(new Event('change', { bubbles: true }));
   expect(box.closest('.rep-slot').textContent).not.toContain('tohle nehraješ');
+});
+
+test('nové možnosti jsou v repertoáru, ale nezaškrtnuté', async () => {
+  const { renderRepertoire } = await import('../src/ui/repertoire-view.js');
+  const { SLOTS } = await import('../src/lessons/slots.js');
+  const { defaultChoice } = await import('../src/repertoire/choice.js');
+  const html = renderRepertoire(SLOTS, defaultChoice());
+  for (const v of ['jobava', 'c6', 'kid']) {
+    expect(html).toMatch(new RegExp(`value="${v}"(?! checked)>`));
+  }
+  expect(html).toContain('Za bílé: 1. d4');
+  expect(html).toMatch(/value="e5" checked/);
 });

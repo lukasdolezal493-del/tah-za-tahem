@@ -144,3 +144,15 @@ test('četnost tahu soupeře ze statistik', () => {
 });
 
 test('obecné zásady existují', () => expect(GENERAL_PRINCIPLES.length).toBeGreaterThanOrEqual(3));
+
+test('partie za bílé 1. d4 s nezaškrtnutým Jobava → mimo repertoár', async () => {
+  const { slotForMoves } = await import('../src/lessons/slots.js');
+  const { defaultChoice } = await import('../src/repertoire/choice.js');
+  const { findDeviation: fd } = await import('../src/games/repertoire.js');
+  expect(slotForMoves(['d4', 'd5', 'Nc3'], 'w').id).toBe('bile-d4');
+  expect(slotForMoves(['c4', 'e5'], 'w').id).toBe('bile-ostatni');
+  const { parseLine } = await import('../src/lessons/schema.js');
+  const p = parseLine('d4 d5 Nc3 Nf6 Bf4');
+  const game = { fens: p.fens, uci: p.uci, sanEn: p.san, myColor: 'w' };
+  expect(fd([], game, { choice: defaultChoice() }).status).toBe('mimo-repertoar');
+});

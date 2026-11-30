@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { loadChoice, saveChoice, defaultChoice, selectedLessons, CHOICE_KEY } from '../src/repertoire/choice.js';
 import { SLOTS } from '../src/lessons/slots.js';
 import { LESSONS } from '../src/lessons/index.js';
@@ -57,7 +57,8 @@ test('uložení a výběr lekcí', () => {
   const sel = selectedLessons(LESSONS, choice);
   expect(sel.some((l) => l.slot === 'cerne-e4')).toBe(false);
   expect(sel.some((l) => l.id === 'skotska')).toBe(true);
-  expect(sel).toHaveLength(LESSONS.length - 6);
+  expect(sel).toHaveLength(LESSONS.filter((l) => l.slot !== 'cerne-e4' && !['jobava', 'kid'].includes(l.option)).length);
+  expect(sel.some((l) => ['jobava-london', 'kralovska-indicka'].includes(l.id))).toBe(false);
 });
 
 test('každá lekce má platný slot, možnost a záchranný plán', () => {
@@ -78,4 +79,29 @@ test('zbytkové sloty mají plán, všechny možnosti taky', () => {
     if (!s.options.length) expect(s.fallback.length).toBeGreaterThanOrEqual(2);
     for (const o of s.options) expect(o.fallback.length).toBeGreaterThanOrEqual(2);
   }
+});
+
+describe('nové možnosti do budoucna (defaultOff)', () => {
+  test('výchozí výběr je nezaškrtne', () => {
+    const d = defaultChoice();
+    expect(d['bile-d4']).toEqual([]);
+    expect(d['cerne-e4']).toEqual(['e5']);
+    expect(d['cerne-d4']).toEqual(['d5']);
+  });
+  test('uložený výběr bez nového slotu → nový slot nezaškrtnutý, staré beze změny', () => {
+    const saved = { 'bile-e5': ['skotska', 'stredova', 'strelcova'], 'cerne-e4': ['e5'], 'cerne-d4': ['d5'] };
+    const { choice } = loadChoice(mem({ [CHOICE_KEY]: JSON.stringify(saved) }));
+    expect(choice['bile-d4']).toEqual([]);
+    expect(choice['cerne-e4']).toEqual(['e5']);
+    expect(choice['cerne-d4']).toEqual(['d5']);
+    expect(choice['bile-e5']).toEqual(['skotska', 'stredova', 'strelcova']);
+  });
+  test('zaškrtnuté se uloží a načte', () => {
+    const s = mem({});
+    saveChoice({ ...defaultChoice(), 'bile-d4': ['jobava'], 'cerne-e4': ['e5', 'c6'], 'cerne-d4': ['kid'] }, s);
+    const { choice } = loadChoice(s);
+    expect(choice['bile-d4']).toEqual(['jobava']);
+    expect(choice['cerne-e4']).toEqual(['e5', 'c6']);
+    expect(choice['cerne-d4']).toEqual(['kid']);
+  });
 });

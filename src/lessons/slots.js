@@ -1,6 +1,7 @@
 /**
  * Sloty repertoáru: v každém si hráč zaškrtne jednu či víc možností (nic = nehraje).
  * Zbytkové sloty (bez možností) mají jen obecný plán pro tahy soupeře, na které lekce nejsou.
+ * Možnost s defaultOff: true není ve výchozím výběru (lekce „do budoucna“ — hráč si ji zaškrtne sám).
  */
 export const SLOTS = [
   {
@@ -73,7 +74,18 @@ export const SLOTS = [
     }],
   },
   {
-    id: 'bile-ostatni', color: 'w', title: 'Za bílé: cokoliv jiného', hint: 'Soupeř na 1. e4 zahraje něco, na co lekci nemáš (1… d6, 1… g6, 1… Jc6 …).',
+    id: 'bile-d4', start: 'd4', color: 'w', title: 'Za bílé: 1. d4', hint: 'Začneš 1. d4 místo 1. e4.',
+    options: [{
+      id: 'jobava', title: 'Jobava London (2. Jc3 a 3. Sf4)', defaultOff: true,
+      fallback: [
+        'Po 1. d4 vyveď jezdce na c3 a střelce na f4 — pak e3 a rychlý útok.',
+        'Hlídej skok Jb5: s jezdcem b5 a střelcem f4 napadáš pole c7.',
+        'Krále schovej rošádou; když černý zavře střed, můžeš zaútočit pěšcem h4.',
+      ],
+    }],
+  },
+  {
+    id: 'bile-ostatni', color: 'w', title: 'Za bílé: cokoliv jiného', hint: 'Soupeř zahraje něco, na co lekci nemáš (třeba 1. e4 d6, 1… g6, 1… Jc6), nebo začneš jiným tahem.',
     options: [],
     fallback: [
       'Postav si pěšce na e4 a d4 — dva pěšci uprostřed jsou tvoje největší výhoda.',
@@ -90,6 +102,13 @@ export const SLOTS = [
         'Nehraj f6 na obranu e5 — oslabí to krále. Kryj e5 jezdcem (Jc6) nebo d6.',
         'Když bílý vytáhne dámu brzo (Dh5, Df3), kryj f7 a vyvíjej s útokem na dámu.',
       ],
+    }, {
+      id: 'c6', title: '1… c6 (Caro-Kann)', defaultOff: true,
+      fallback: [
+        'Po 1… c6 a 2… d5 drž pěšce d5. Střelce c8 dostaň ven (Sf5 nebo Sg4) dřív, než zahraješ e6.',
+        'Pak e6, Jd7, Jf6 nebo Je7, střelec f8 na e7 nebo d6 a rošáda.',
+        'Když bílý postoupí e5, útoč na jeho střed tahem c5.',
+      ],
     }],
   },
   {
@@ -100,6 +119,13 @@ export const SLOTS = [
         'Drž pěšce d5. Vyvíjej Jf6, e6, Se7 nebo Sd6, rošáda.',
         'Pak uvolni hru tahem c5 (útok na d4) nebo e5, když to jde bezpečně.',
         'Střelce c8 dostaň ven ještě před e6 (Sf5), jinak zůstane zavřený.',
+      ],
+    }, {
+      id: 'kid', title: '1… Jf6 a g6 (královská indická)', defaultOff: true,
+      fallback: [
+        'Jf6, g6, střelec na g7, rošáda a d6 — stavba, kterou postavíš skoro proti všemu.',
+        'Pak útoč na střed: e5 (nejčastěji po Jbd7 nebo Jc6) nebo c5.',
+        'Když bílý zavře střed (d5), hraj f5 a útoč na krále.',
       ],
     }],
   },

@@ -13,9 +13,9 @@ const defaultStorage = () => {
 /** Sloty, ve kterých se dá vybírat (zbytkové nemají možnosti). */
 export const choosableSlots = () => SLOTS.filter((s) => s.options.length);
 
-/** Výchozí výběr: v každém slotu všechny možnosti. */
+/** Výchozí výběr: v každém slotu všechny možnosti kromě těch „do budoucna“ (defaultOff). */
 export function defaultChoice() {
-  return Object.fromEntries(choosableSlots().map((s) => [s.id, s.options.map((o) => o.id)]));
+  return Object.fromEntries(choosableSlots().map((s) => [s.id, s.options.filter((o) => !o.defaultOff).map((o) => o.id)]));
 }
 
 /**
