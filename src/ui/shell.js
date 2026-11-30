@@ -8,6 +8,7 @@ import { mountDrill } from './drill-view.js';
 import { createGamesView } from './games-view.js';
 import { LESSONS, getLesson } from '../lessons/index.js';
 import { loadProgress } from '../drill/srs.js';
+import { mountPuzzles } from './puzzles-view.js';
 
 /** Kostra appky: hlavička se záložkami a čtyři pohledy. Rozbor zůstává naživu při přepínání. */
 export function startShell(root) {
@@ -20,12 +21,14 @@ export function startShell(root) {
     <main id="view-partie" class="page" hidden></main>
     <main id="view-lekce" class="page" hidden></main>
     <main id="view-dril" class="page" hidden></main>
+    <main id="view-ulohy" class="page" hidden></main>
     <main id="view-repertoar" class="page" hidden></main>`;
   const views = {
     rozbor: root.querySelector('#view-rozbor'),
     partie: root.querySelector('#view-partie'),
     lekce: root.querySelector('#view-lekce'),
     dril: root.querySelector('#view-dril'),
+    ulohy: root.querySelector('#view-ulohy'),
     repertoar: root.querySelector('#view-repertoar'),
   };
   const app = startApp(views.rozbor);
@@ -67,6 +70,8 @@ export function startShell(root) {
         views.lekce.innerHTML = '<h2 class="page-title">Lekce</h2><p class="hint">Tvůj repertoár. Přečti si plán, přehraj tahy s komentářem a pak trénuj v drilu.</p>'
           + lessonList('#lekce/');
       }
+    } else if (view === 'ulohy') {
+      cleanup = mountPuzzles(views.ulohy, { theme: id });
     } else if (view === 'dril') {
       const lesson = id && getLesson(id);
       if (lesson) cleanup = mountDrill(views.dril, lesson, STATS);

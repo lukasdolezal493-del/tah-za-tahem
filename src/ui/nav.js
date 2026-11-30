@@ -3,6 +3,7 @@ const TABS = [
   { id: 'partie', label: 'Partie' },
   { id: 'lekce', label: 'Lekce' },
   { id: 'dril', label: 'Dril' },
+  { id: 'ulohy', label: 'Úlohy' },
 ];
 
 /** Záložky v hlavičce. */

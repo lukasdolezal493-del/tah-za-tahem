@@ -1,8 +1,10 @@
 import { Chessboard, COLOR, INPUT_EVENT_TYPE } from 'cm-chessboard/src/Chessboard.js';
 import { Arrows, ARROW_TYPE } from 'cm-chessboard/src/extensions/arrows/Arrows.js';
+import { Markers, MARKER_TYPE } from 'cm-chessboard/src/extensions/markers/Markers.js';
 import { PromotionDialog, PROMOTION_DIALOG_RESULT_TYPE } from 'cm-chessboard/src/extensions/promotion-dialog/PromotionDialog.js';
 import 'cm-chessboard/assets/chessboard.css';
 import 'cm-chessboard/assets/extensions/arrows/arrows.css';
+import 'cm-chessboard/assets/extensions/markers/markers.css';
 import 'cm-chessboard/assets/extensions/promotion-dialog/promotion-dialog.css';
 import { Chess } from 'chess.js';
 
@@ -16,7 +18,7 @@ export function createBoard(el, { getFen, onMove, canMove, orientation = 'w' }) 
     orientation: orientation === 'b' ? COLOR.black : COLOR.white,
     assetsUrl: import.meta.env.BASE_URL + 'cm/',
     style: { pieces: { file: 'pieces/standard.svg' }, animationDuration: 200 },
-    extensions: [{ class: Arrows }, { class: PromotionDialog }],
+    extensions: [{ class: Arrows }, { class: Markers, props: { autoMarkers: null } }, { class: PromotionDialog }],
   });
 
   board.enableMoveInput((event) => {
@@ -55,5 +57,7 @@ export function createBoard(el, { getFen, onMove, canMove, orientation = 'w' }) 
       if (uci) board.addArrow(ARROW_TYPE[type], uci.slice(0, 2), uci.slice(2, 4));
     },
     clearArrows: () => board.removeArrows(),
+    markSquare: (sq) => { board.removeMarkers(); board.addMarker(MARKER_TYPE.circlePrimary, sq); },
+    clearMarks: () => board.removeMarkers(),
   };
 }

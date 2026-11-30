@@ -157,3 +157,10 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .rep-none { color: var(--muted); }
 .share { margin: 6px 0; font-weight: 600; color: var(--accent); }
 .chip-vetev { border-color: var(--accent); }
+/* --- program etapa 1: úlohy --- */
+.puzzle-msg { min-height: 1.5em; }
+.puzzle-msg p { margin: 4px 0; }
+.puzzle-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.puzzle-actions .btn { flex: 1; min-height: 48px; }
+.credit { color: var(--muted); font-size: 0.8rem; margin-top: 12px; }
+@media (max-width: 480px) { .tabs { gap: 4px; } .tab { padding: 0 10px; } }
