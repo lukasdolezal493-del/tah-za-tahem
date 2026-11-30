@@ -37,7 +37,16 @@ const LAYOUT = `
   </main>`;
 
 /** Rozbor. Vrací { loadGame } pro otevření partie z chess.com. */
-export function startApp(root, { onScanned = () => {} } = {}) {
+const SAVE_KEY = 'tzt-rozbor-v1';
+const defaultStorage = () => {
+  try {
+    return typeof localStorage !== 'undefined' ? localStorage : null;
+  } catch {
+    return null;
+  }
+};
+
+export function startApp(root, { onScanned = () => {}, storage = defaultStorage() } = {}) {
   root.innerHTML = LAYOUT;
   const $ = (id) => root.querySelector('#' + id);
   const state = { fens: [START], moves: [], idx: 0, line: null, engineError: false, db: null, game: null };
@@ -100,6 +109,7 @@ export function startApp(root, { onScanned = () => {} } = {}) {
     board.clearArrows();
     analyse(state.idx);
     render();
+    save();
   }
 
   async function analyse(i) {
@@ -117,6 +127,7 @@ export function startApp(root, { onScanned = () => {} } = {}) {
     } finally {
       entry.loading = false;
       render();
+      save();
     }
     // rozbor zrušil novější tah, ale tenhle tah je zrovna na obrazovce → rozebrat znovu
     if (!entry.review && !entry.error && state.moves[state.idx - 1] === entry) analyse(state.idx);
@@ -129,6 +140,7 @@ export function startApp(root, { onScanned = () => {} } = {}) {
     board.clearArrows();
     analyse(state.idx);
     render();
+    save();
   }
 
   function stopScan() {
@@ -188,7 +200,7 @@ export function startApp(root, { onScanned = () => {} } = {}) {
       if (e.message !== 'zruseno') dropScanEngine();
     } finally {
       g.scan = null;
-      if (state.game === g) render();
+      if (state.game === g) { render(); save(); }
     }
   }
 
@@ -202,11 +214,12 @@ export function startApp(root, { onScanned = () => {} } = {}) {
     goTo(b.idx);
   }
 
-  function showLine() {
+  /** Ukázka varianty: 'better' = lepší tah z pozice před tahem, 'punish' = trest z pozice po tahu. */
+  function showLine(kind = 'better') {
     const entry = state.moves[state.idx - 1];
-    const ucis = entry?.review?.bestLineUci;
+    const ucis = kind === 'punish' ? entry?.review?.punishLineUci : entry?.review?.bestLineUci;
     if (!ucis?.length) return;
-    const fens = [state.fens[state.idx - 1]];
+    const fens = [state.fens[kind === 'punish' ? state.idx : state.idx - 1]];
     const c = new Chess(fens[0]);
     const sans = [];
     for (const u of ucis) {
@@ -218,7 +231,7 @@ export function startApp(root, { onScanned = () => {} } = {}) {
         break;
       }
     }
-    state.line = { fens, ucis: ucis.slice(0, sans.length), sans, i: 0 };
+    state.line = { fens, ucis: ucis.slice(0, sans.length), sans, i: 0, kind };
     lineStep(0);
   }
 
@@ -258,7 +271,11 @@ export function startApp(root, { onScanned = () => {} } = {}) {
       const loading = !!entry && !entry.review && !state.engineError;
       const pos = new Chess(state.fens[state.idx]);
       const gameOver = pos.isCheckmate() ? 'mat' : pos.isStalemate() ? 'pat' : null;
-      $('panel').innerHTML = renderPanel({ review: entry?.review ?? null, loading, engineError: state.engineError, opening, gameOver });
+      const mine = state.game && entry ? state.fens[state.idx - 1].split(' ')[1] === state.game.myColor : null;
+      const nextPlayed = state.game && !state.game.branched ? state.moves[state.idx]?.san ?? null : null;
+      const nextReview = nextPlayed ? state.moves[state.idx].review ?? null : null;
+      if (nextPlayed && !nextReview && !state.moves[state.idx].error && !mine && ['chyba', 'hruba'].includes(entry?.review?.grade)) setTimeout(() => analyse(state.idx + 1), 0);
+      $('panel').innerHTML = renderPanel({ review: entry?.review ?? null, loading, engineError: state.engineError, opening, gameOver, mine, nextPlayed, nextReview });
     }
 
     const movesEl = $('moves');
@@ -287,8 +304,8 @@ export function startApp(root, { onScanned = () => {} } = {}) {
     const next = L.i < L.sans.length ? `Další tah (šipka): <strong>${L.sans[L.i]}</strong>` : 'Konec ukázky.';
     lineEl.hidden = false;
     lineEl.innerHTML = `
-      <div class="line-title">Ukázka lepšího pokračování</div>
-      <p class="line-moves">${shown || '(pozice před tvým tahem)'}</p>
+      <div class="line-title">${L.kind === 'punish' ? 'Jak chybu potrestat' : 'Ukázka lepšího pokračování'}</div>
+      <p class="line-moves">${shown || (L.kind === 'punish' ? '(pozice po chybě)' : '(pozice před tahem)')}</p>
       <p>${next}</p>
       <div class="controls">
         <button type="button" class="btn" data-action="line-prev">◀</button>
@@ -317,7 +334,8 @@ export function startApp(root, { onScanned = () => {} } = {}) {
     flip: () => board.flip(),
     new: () => { clearGame(); state.fens = [START]; state.moves = []; goTo(0); },
     fen: loadFen,
-    'show-line': showLine,
+    'show-line': () => showLine('better'),
+    'show-punish': () => showLine('punish'),
     'line-next': () => lineStep(state.line.i + 1),
     'line-prev': () => lineStep(state.line.i - 1),
     'line-exit': () => goTo(state.idx),
@@ -339,6 +357,57 @@ export function startApp(root, { onScanned = () => {} } = {}) {
     if (action && actions[action]) actions[action]();
   });
 
+  /** Uloží rozbor (partie nebo volná hra, pozice, rozbory tahů, klíčové okamžiky), ať jde navázat po zavření appky. */
+  function save() {
+    try {
+      const g = state.game;
+      const base = g?.branched ?? { fens: state.fens, moves: state.moves, idx: state.idx };
+      storage?.setItem(SAVE_KEY, JSON.stringify({
+        v: 1,
+        startFen: base.fens[0],
+        uci: base.moves.map((m) => m.uci),
+        reviews: base.moves.map((m) => m.review ?? null),
+        idx: base.idx,
+        game: g ? { title: g.title, myColor: g.myColor, meta: g.meta, moments: g.moments } : null,
+      }));
+    } catch { /* plné nebo zakázané úložiště — rozbor se jen neuloží */ }
+  }
+
+  /** Obnoví uložený rozbor; poškozená data → prázdná šachovnice. */
+  function restore() {
+    let d = null;
+    try { d = JSON.parse(storage?.getItem(SAVE_KEY) ?? 'null'); } catch { return; }
+    if (!d || d.v !== 1 || !Array.isArray(d.uci) || !d.uci.length) return;
+    try {
+      const c = new Chess(d.startFen ?? START);
+      const fens = [c.fen()];
+      const sanEn = [];
+      for (const u of d.uci) {
+        const m = c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+        sanEn.push(m.san);
+        fens.push(c.fen());
+      }
+      if (d.game) {
+        loadGame({ fens, uci: d.uci, sanEn, myColor: d.game.myColor === 'b' ? 'b' : 'w', title: String(d.game.title ?? ''), meta: d.game.meta ?? null });
+        if (Array.isArray(d.game.moments)) state.game.moments = d.game.moments;
+      } else {
+        state.fens = fens;
+        state.moves = d.uci.map((u, i) => ({ uci: u, san: toCzechSan(sanEn[i]), review: null, loading: false }));
+      }
+      (Array.isArray(d.reviews) ? d.reviews : []).forEach((r, i) => {
+        if (r && typeof r === 'object' && state.moves[i]) state.moves[i].review = r;
+      });
+      goTo(Number.isInteger(d.idx) ? d.idx : 0);
+    } catch {
+      clearGame();
+      state.fens = [START];
+      state.moves = [];
+      goTo(0);
+    }
+  }
+
+  restore();
+  document.addEventListener?.('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
   render();
   return { loadGame, getDb: () => state.db };
 }

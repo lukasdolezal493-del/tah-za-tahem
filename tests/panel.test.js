@@ -50,3 +50,30 @@ describe('renderPanel', () => {
     expect(renderPanel({ ...base, opening: { eco: 'X', nameCz: '<b>x</b>' } })).not.toContain('<b>x</b>');
   });
 });
+
+describe('jak potrestat chybu soupeře', () => {
+  const souper = { ...hruba, punishSan: 'Jxe5', punishLine: '9. Jxe5 Sxe5 10. Dh5', punishLineUci: ['f3e5', 'g7e5', 'd1h5'] };
+  test('chyba soupeře v partii → trest a tlačítko', () => {
+    const html = renderPanel({ ...base, review: souper, mine: false });
+    expect(html).toContain('Jak to potrestat');
+    expect(html).toContain('Jxe5');
+    expect(html).toContain('9. Jxe5 Sxe5 10. Dh5');
+    expect(html).toContain('data-action="show-punish"');
+    expect(html.indexOf('Jak to potrestat')).toBeLessThan(html.indexOf('data-action="show-line"'));
+  });
+  test('trest využitý / nevyužitý', () => {
+    expect(renderPanel({ ...base, review: souper, mine: false, nextPlayed: 'Jxe5' })).toContain('Přesně tohle jsi zahrál');
+    expect(renderPanel({ ...base, review: souper, mine: false, nextPlayed: 'Sxd7+', nextReview: { grade: 'hruba' } })).toContain('Ty jsi zahrál Sxd7+ — tuhle šanci jsi nevyužil');
+    expect(renderPanel({ ...base, review: souper, mine: false, nextPlayed: 'Dh5', nextReview: { grade: 'vyborny' } })).toContain('Ty jsi zahrál Dh5 — taky dobře');
+    const unknown = renderPanel({ ...base, review: souper, mine: false, nextPlayed: 'Dh5', nextReview: null });
+    expect(unknown).not.toContain('nevyužil');
+    expect(unknown).not.toContain('taky dobře');
+  });
+  test('nepřesnost → bez trestu', () => {
+    expect(renderPanel({ ...base, review: { ...souper, grade: 'nepresnost', label: 'Nepřesnost' }, mine: false })).not.toContain('Jak to potrestat');
+  });
+  test('vlastní chyba → bez trestu; volná hra → s trestem', () => {
+    expect(renderPanel({ ...base, review: souper, mine: true })).not.toContain('Jak to potrestat');
+    expect(renderPanel({ ...base, review: souper, mine: null })).toContain('Jak to potrestat');
+  });
+});

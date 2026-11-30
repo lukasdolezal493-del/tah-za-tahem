@@ -183,3 +183,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   .tabs::-webkit-scrollbar { display: none; }
   .tab { flex: 0 0 auto; }
 }
+/* --- rozbor: jak potrestat chybu soupeře --- */
+.punish { background: #fff6e5; border-left: 4px solid var(--chyba); padding: 8px 12px; border-radius: 6px; margin: 8px 0; line-height: 1.45; }
+.punish p { margin: 4px 0; }
+.punish .btn { margin-top: 6px; }

@@ -62,9 +62,17 @@ export async function reviewMove(engine, fenBefore, moveUci, { history = [] } = 
 
   const ex = equal ? { reasons: [], better: null, terms: [] } : explainMove({ fenBefore, moveUci, afterPv: after.pv ?? [], afterScore: after.score, bestLineUci, bestScore: before.score, grade, history });
   const terms = [...ex.terms, 'zapis'].map((k) => GLOSSARY[k]).filter(Boolean);
+  // jak chybu potrestat: nejlepší odpověď druhé strany v pozici po chybě
+  const bad = !equal && ['nepresnost', 'chyba', 'hruba'].includes(grade);
+  const afterLine = after.pv?.length ? after.pv : after.bestMove ? [after.bestMove] : [];
+  const punishLineUci = bad ? afterLine.slice(0, MAX_PLIES) : [];
+  const punishSans = punishLineUci.length ? uciLineToCzechSan(fenAfter, punishLineUci) : [];
+  const punishSan = punishSans[0] ?? null;
+  const punishLine = punishSans.length ? formatLine(fenAfter, punishSans) : '';
 
   return {
     status: 'ok', moveSan, grade, label, scoreAfter, bestMoveSan, bestMoveUci: before.bestMove, bestLine, bestLineUci, sentence,
     reasons: ex.reasons, better: grade === 'dobry' ? null : ex.better, terms,
+    punishSan, punishLine, punishLineUci: punishLineUci.slice(0, punishSans.length),
   };
 }

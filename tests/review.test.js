@@ -165,3 +165,34 @@ describe('rovnocenné tahy', () => {
     expect(r.terms.map((t) => t.term)).toContain('Zápis tahů');
   });
 });
+
+describe('trest chyby', () => {
+  test('chyba → nejlepší odpověď soupeře a pokračování z pozice po chybě', async () => {
+    const before = fenOf('e4', 'e5');
+    const after = fenAfter(before, 'd1g4');
+    const eng = fakeEngine({
+      [before]: { bestMove: 'g1f3', score: { cp: 20 }, pv: ['g1f3', 'b8c6'] },
+      [after]: { bestMove: 'd7d5', score: { cp: -800 }, pv: ['d7d5', 'g4d1', 'c8g4'] },
+    });
+    const r = await reviewMove(eng, before, 'd1g4');
+    expect(r.punishSan).toBe('d5');
+    expect(r.punishLineUci).toEqual(['d7d5', 'g4d1', 'c8g4']);
+    expect(r.punishLine).toBe('2… d5 3. Dd1 Sg4');
+  });
+  test('dobrý tah → žádný trest', async () => {
+    const eng = fakeEngine({ [START]: { bestMove: 'e2e4', score: { cp: 30 }, pv: ['e2e4', 'e7e5'] } });
+    const r = await reviewMove(eng, START, 'e2e4');
+    expect(r.punishSan ?? null).toBeNull();
+  });
+});
+
+test('trest i bez varianty (jen bestMove)', async () => {
+  const before = fenOf('e4', 'e5');
+  const after = fenAfter(before, 'd1g4');
+  const eng = fakeEngine({
+    [before]: { bestMove: 'g1f3', score: { cp: 20 }, pv: ['g1f3'] },
+    [after]: { bestMove: 'd7d5', score: { cp: -800 }, pv: [] },
+  });
+  const r = await reviewMove(eng, before, 'd1g4');
+  expect(r.punishSan).toBe('d5');
+});

@@ -1,4 +1,4 @@
-import { beforeEach, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 // Falešná šachovnice: zachytí onMove, aby test mohl „táhnout".
 const boardHooks = {};
@@ -26,6 +26,7 @@ const { startApp } = await import('../src/ui/app.js');
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 beforeEach(() => {
+  localStorage.clear();
   engineCtl.pending = [];
   globalThis.fetch = () => Promise.reject(new Error('offline'));
 });
@@ -186,4 +187,41 @@ test('klíčové okamžiky doběhnou → onScanned jen u partie z chess.com (s e
   await flush();
   await resolveAll();
   expect(calls).toHaveLength(1);
+});
+
+describe('rozbor si pamatuje, kde jsi skončil', () => {
+  test('partie: po zavření a novém otevření stejné tahy, pozice i název', () => {
+    const r1 = document.createElement('div');
+    openGame(r1, '1. e4 e5 2. Nf3 Nc6');
+    r1.querySelector('[data-action="forward"]').click();
+    r1.querySelector('[data-action="forward"]').click();
+    r1.querySelector('[data-action="forward"]').click();
+    const r2 = document.createElement('div');
+    startApp(r2);
+    expect(r2.querySelectorAll('#moves [data-goto]')).toHaveLength(4);
+    expect(r2.querySelector('#moves .mv.current').dataset.goto).toBe('3');
+    expect(r2.querySelector('#game').textContent).toContain('Ty (bílé) vs soupeř');
+  });
+  test('volná hra se taky obnoví, Nová partie paměť smaže', () => {
+    const r1 = document.createElement('div');
+    startApp(r1);
+    boardHooks.onMove('e2e4');
+    boardHooks.onMove('e7e5');
+    const r2 = document.createElement('div');
+    startApp(r2);
+    expect(r2.querySelector('#moves').textContent).toContain('1. e4 e5');
+    r2.querySelector('[data-action="new"]').click();
+    const r3 = document.createElement('div');
+    startApp(r3);
+    expect(r3.querySelector('#moves').textContent).toBe('');
+  });
+  test('poškozená paměť → prázdný rozbor, nespadne', () => {
+    localStorage.setItem('tzt-rozbor-v1', '{nesmysl');
+    const r = document.createElement('div');
+    expect(() => startApp(r)).not.toThrow();
+    localStorage.setItem('tzt-rozbor-v1', JSON.stringify({ v: 1, startFen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', uci: ['e2e4', 'e2e5'] }));
+    const r2 = document.createElement('div');
+    expect(() => startApp(r2)).not.toThrow();
+    expect(r2.querySelector('#moves').textContent).toBe('');
+  });
 });

@@ -1,7 +1,9 @@
+import { describeSan } from '../chess/notation.js';
+
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** HTML panelu s rozborem (čistá funkce). */
-export function renderPanel({ review, loading, engineError, opening, gameOver = null }) {
+export function renderPanel({ review, loading, engineError, opening, gameOver = null, mine = null, nextPlayed = null, nextReview = null }) {
   const parts = [];
   if (opening) {
     parts.push(`<div class="opening"><span class="eco">${esc(opening.eco)}</span> ${esc(opening.nameCz)}</div>`);
@@ -21,6 +23,17 @@ export function renderPanel({ review, loading, engineError, opening, gameOver = 
       if (!bad) parts.push(`<p class="sentence">${esc(review.sentence)}</p>`);
       if (review.reasons?.length) {
         parts.push(`<ul class="reasons">${review.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`);
+      }
+      if (['chyba', 'hruba'].includes(review.grade) && mine !== true && review.punishSan) {
+        const cont = review.punishLine ? ` Pokračování: ${esc(review.punishLine)}.` : '';
+        parts.push(`<div class="punish"><p><strong>Jak to potrestat:</strong> ${esc(review.punishSan)} (${esc(describeSan(review.punishSan))}).${cont}</p>`);
+        if (nextPlayed === review.punishSan) parts.push('<p class="fb fb-ok">Přesně tohle jsi zahrál. Výborně!</p>');
+        else if (nextPlayed && ['vyborny', 'dobry'].includes(nextReview?.grade)) {
+          parts.push(`<p class="fb fb-ok">Ty jsi zahrál ${esc(nextPlayed)} — taky dobře, šanci jsi využil.</p>`);
+        } else if (nextPlayed && ['nepresnost', 'chyba', 'hruba'].includes(nextReview?.grade)) {
+          parts.push(`<p class="fb fb-wrong">Ty jsi zahrál ${esc(nextPlayed)} — tuhle šanci jsi nevyužil.</p>`);
+        }
+        parts.push('<button type="button" class="btn btn-primary" data-action="show-punish">Ukázat, jak to potrestat</button></div>');
       }
       if (review.better) parts.push(`<p class="better">${esc(review.better)}</p>`);
       parts.push(`<p class="score">Hodnocení po tahu: <strong>${esc(review.scoreAfter)}</strong> <small>(+ = lepší bílý, − = lepší černý)</small></p>`);
