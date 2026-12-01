@@ -48,6 +48,7 @@ export class Engine {
   }
 
   async ready(timeoutMs = 30000) {
+    if (this.failed) throw new Error('Engine se nepodařilo načíst');
     if (!this.readyPromise) {
       this.readyPromise = (async () => {
         await this.#waitFor('uci', 'uciok', timeoutMs);

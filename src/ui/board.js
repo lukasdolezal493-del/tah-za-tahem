@@ -51,6 +51,7 @@ export function createBoard(el, { getFen, onMove, canMove, orientation = 'w' }) 
   });
 
   return {
+    destroy: () => board.destroy(),
     setPosition: (fen, animated = true) => board.setPosition(fen, animated),
     setOrientation: (color, animated = false) => board.setOrientation(color === 'b' ? COLOR.black : COLOR.white, animated),
     flip: () => board.setOrientation(board.getOrientation() === COLOR.white ? COLOR.black : COLOR.white, true),

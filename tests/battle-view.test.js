@@ -5,7 +5,8 @@ vi.mock('../src/ui/board.js', () => ({
   createBoard: (_el, hooks) => {
     Object.assign(boardHooks, hooks);
     boardHooks.orientation = hooks.orientation;
-    return { setPosition(fen) { boardHooks.fen = fen; }, setOrientation(c) { boardHooks.orientation = c; }, flip() {}, clearArrows() {}, showArrow() {}, markSquare() {}, clearMarks() {} };
+    boardHooks.destroyed = 0;
+    return { destroy() { boardHooks.destroyed++; }, setPosition(fen) { boardHooks.fen = fen; }, setOrientation(c) { boardHooks.orientation = c; }, flip() {}, clearArrows() {}, showArrow() {}, markSquare() {}, clearMarks() {} };
   },
 }));
 const fxCalls = [];
@@ -165,5 +166,48 @@ describe('Bitva', () => {
     expect(slots(t.storage).pc.result).toBeNull();
     click(t.el, '[data-action="resign-yes"]');
     expect(t.el.textContent).toContain('Vzdal jsi.');
+  });
+});
+
+describe('Bitva — po kontrole', () => {
+  test('selhaný počítač se při dalším pokusu vytvoří znovu', async () => {
+    const el = document.createElement('div');
+    const engines = [];
+    const make = () => {
+      const fail = engines.length === 0;
+      const e = { failed: fail, ready: () => (fail ? Promise.reject(new Error('x')) : Promise.resolve()), candidates: () => new Promise(() => {}), terminate: vi.fn() };
+      engines.push(e);
+      return e;
+    };
+    mountBattle(el, { storage: mem(), createEngine: make, delay: () => 0, flipDelay: () => 0 });
+    click(el, '[data-action="pc-start"]');
+    boardHooks.onMove('e2e4');
+    await flush();
+    expect(el.textContent).toContain('Počítač se nepodařilo spustit');
+    click(el, '[data-action="leave"]');
+    click(el, '[data-action="pc-continue"]');
+    await flush();
+    expect(engines).toHaveLength(2);
+    expect(engines[0].terminate).toHaveBeenCalled();
+    expect(el.textContent).toContain('Počítač přemýšlí');
+  });
+
+  test('stará šachovnice se uklidí', () => {
+    const t = startPc();
+    click(t.el, '[data-action="duo-start"]');
+    click(t.el, '[data-action="leave"]');
+    expect(boardHooks.destroyed).toBe(1);
+    click(t.el, '[data-action="duo-continue"]');
+    t.cleanup();
+    expect(boardHooks.destroyed).toBe(1);
+  });
+
+  test('dva hráči: dokud se šachovnice neotočí, nejde táhnout', async () => {
+    const t = startPc();
+    click(t.el, '[data-action="duo-start"]');
+    boardHooks.onMove('e2e4');
+    expect(boardHooks.canMove()).toBe(false);
+    await flush();
+    expect(boardHooks.canMove()).toBe(true);
   });
 });

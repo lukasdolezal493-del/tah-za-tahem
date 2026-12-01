@@ -347,7 +347,7 @@ dialog, .cm-chessboard .promotion-dialog { color: var(--text); }
 .battle-pick.on small { color: #f3dc92; }
 .battle-settings .btn { font-size: 0.9rem; }
 .battle-result { font-size: 1.3rem; color: var(--gold); }
-.battle-board-wrap { position: relative; width: 100%; max-width: 560px; margin: 0 auto; }
+.battle-board-wrap { position: relative; width: 100%; max-width: 560px; margin: 0 auto; overflow: hidden; }
 .battle-board-wrap .board { max-width: none; }
 .battle-flash { position: absolute; pointer-events: none; border-radius: 50%; z-index: 5;
   background: radial-gradient(circle, #fff3c4 0, var(--fire) 22%, var(--blood) 45%, transparent 70%); mix-blend-mode: screen; }

@@ -40,3 +40,7 @@ describe('šachovnice a drobnosti po kontrole', () => {
     expect(css).not.toMatch(/\.task \.btn \{[^}]*font-size: 0\.75rem/);
   });
 });
+
+it('efekt braní v Bitvě nepřetéká přes šachovnici (mobil necuká do strany)', () => {
+  expect(read('src/style.css')).toMatch(/\.battle-board-wrap \{[^}]*overflow: hidden/);
+});

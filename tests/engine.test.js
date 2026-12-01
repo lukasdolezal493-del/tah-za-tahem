@@ -174,3 +174,12 @@ describe('Engine pro hru počítače', () => {
     expect(w.sent).toContain('setoption name Skill Level value 5');
   });
 });
+
+test('po selhání workeru ready() hned odmítne (nečeká 30 s)', async () => {
+  const w = fakeWorker({ silentReady: true });
+  const e = new Engine(() => w);
+  w.onerror?.(new Error('worker spadl'));
+  const t0 = Date.now();
+  await expect(e.ready(60000)).rejects.toThrow();
+  expect(Date.now() - t0).toBeLessThan(1000);
+});

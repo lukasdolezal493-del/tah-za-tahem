@@ -41,6 +41,10 @@ export function mountBattle(el, {
     return st.settings.flip ? replay(b).turn() : 'w';
   };
   const save = () => saveBattle(slot(), st.battle, storage);
+  const dropBoard = () => {
+    try { board?.destroy?.(); } catch { /* nic */ }
+    board = null;
+  };
 
   /**
    * Otočí šachovnici k hráči na tahu — až po chvilce (ať je vidět tah a braní).
@@ -131,11 +135,12 @@ export function mountBattle(el, {
     clearTimeout(flipTimer);
     turning = false;
     shown = orientation();
+    dropBoard();
     el.innerHTML = '<div class="lesson-play battle-play"><div class="battle-board-wrap"><div id="battle-board" class="board"></div></div><div id="battle-panel" class="lesson-side panel"></div></div>';
     board = createBoard(el.querySelector('#battle-board'), {
       getFen: fen,
       onMove: (uci) => apply(uci, true),
-      canMove: () => st.screen === 'play' && !st.battle.result && !isBotTurn(st.battle),
+      canMove: () => st.screen === 'play' && !st.battle.result && !isBotTurn(st.battle) && !turning && shown === orientation(),
       orientation: orientation(),
     });
     renderPanel();
@@ -169,9 +174,15 @@ export function mountBattle(el, {
       renderPanel();
     };
     try {
+      if (engine?.failed) {
+        try { engine.terminate(); } catch { /* nic */ }
+        engine = null;
+      }
       engine ??= createEngine();
       await engine.ready();
     } catch {
+      try { engine?.terminate(); } catch { /* nic */ }
+      engine = null;
       fail();
       return;
     }
@@ -193,7 +204,8 @@ export function mountBattle(el, {
     token++;
     st.screen = 'intro';
     st.battle = null;
-    board = null;
+    clearTimeout(flipTimer);
+    dropBoard();
     renderIntro();
   }
 
@@ -267,6 +279,7 @@ export function mountBattle(el, {
     disposed = true;
     token++;
     clearTimeout(flipTimer);
+    dropBoard();
     el.onclick = null;
     try { engine?.terminate(); } catch { /* nic */ }
   };
