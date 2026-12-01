@@ -74,7 +74,37 @@ export class Engine {
         this.stale++;
         this.worker.postMessage('stop');
       }, timeoutMs);
-      this.current = { resolve, reject, whiteToMove, info: null, timer, fen };
+      this.current = { resolve, reject, whiteToMove, info: null, timer, fen, multi: null };
+      this.worker.postMessage('position fen ' + fen);
+      this.worker.postMessage(`go depth ${depth} movetime ${movetimeMs}`);
+    });
+  }
+
+  /** Nastaví volbu enginu (setoption), např. Skill Level. */
+  setOption(name, value) {
+    this.worker.postMessage(`setoption name ${name} value ${value}`);
+  }
+
+  /**
+   * Několik nejlepších tahů (MultiPV) pro hru počítače: [{ uci, score }] od nejlepšího,
+   * skóre z pohledu strany na tahu. Necachuje (bot má vlastní instanci enginu).
+   */
+  candidates(fen, { multipv = 3, depth = 8, movetimeMs = 300, timeoutMs = movetimeMs + 5000 } = {}) {
+    if (this.failed) return Promise.reject(new Error('Engine selhal'));
+    if (this.current) {
+      this.#finish(new Error('zruseno'));
+      this.stale++;
+      this.worker.postMessage('stop');
+    }
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        if (this.current?.timer !== timer) return;
+        this.#finish(new Error('Rozbor vypršel'));
+        this.stale++;
+        this.worker.postMessage('stop');
+      }, timeoutMs);
+      this.current = { resolve, reject, whiteToMove: true, info: null, timer, fen: null, multi: new Map() };
+      this.setOption('MultiPV', multipv);
       this.worker.postMessage('position fen ' + fen);
       this.worker.postMessage(`go depth ${depth} movetime ${movetimeMs}`);
     });
@@ -88,6 +118,12 @@ export class Engine {
       if (!cur) return;
       clearTimeout(cur.timer);
       this.current = null;
+      if (cur.multi) {
+        const list = [...cur.multi.entries()].sort((a, b) => a[0] - b[0]).map(([, i]) => ({ uci: i.pv[0], score: i.score })).filter((c) => c.uci);
+        if (!list.length && best) list.push({ uci: best, score: { cp: 0 } });
+        cur.resolve(list);
+        return;
+      }
       const raw = cur.info?.score ?? { cp: 0 };
       const flip = (v) => (cur.whiteToMove ? v : -v);
       const score = raw.mate !== undefined ? { mate: flip(raw.mate) } : { cp: flip(raw.cp) };
@@ -98,7 +134,8 @@ export class Engine {
     }
     if (this.stale > 0 || !this.current) return;
     const info = parseInfo(line);
-    if (info && info.multipv === 1) this.current.info = info;
+    if (info && this.current.multi) this.current.multi.set(info.multipv, info);
+    else if (info && info.multipv === 1) this.current.info = info;
   }
 
   /** Ukončí běžící rozbor chybou. */

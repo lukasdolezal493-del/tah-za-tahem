@@ -145,3 +145,32 @@ describe('Engine — paměť rozborů', () => {
     expect(calls).toBe(1);
   });
 });
+
+describe('Engine pro hru počítače', () => {
+  test('candidates vrátí několik tahů od nejlepšího', async () => {
+    const w = fakeWorker({
+      respond: (_, send) => {
+        send('info depth 6 multipv 1 score cp 10 pv d2d4');
+        send('info depth 8 multipv 2 score cp -20 pv g1f3');
+        send('info depth 8 multipv 1 score cp 35 pv e2e4 e7e5');
+        send('info depth 8 multipv 3 score mate -2 pv f2f3');
+        send('bestmove e2e4');
+      },
+    });
+    const e = new Engine(() => w);
+    await e.ready();
+    const c = await e.candidates('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', { multipv: 3, depth: 8, movetimeMs: 100 });
+    expect(c).toEqual([
+      { uci: 'e2e4', score: { cp: 35 } },
+      { uci: 'g1f3', score: { cp: -20 } },
+      { uci: 'f2f3', score: { mate: -2 } },
+    ]);
+    expect(w.sent).toContain('setoption name MultiPV value 3');
+    expect(w.sent).toContain('go depth 8 movetime 100');
+  });
+  test('setOption pošle setoption', () => {
+    const w = fakeWorker();
+    new Engine(() => w).setOption('Skill Level', 5);
+    expect(w.sent).toContain('setoption name Skill Level value 5');
+  });
+});
