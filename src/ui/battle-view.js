@@ -19,6 +19,7 @@ export function mountBattle(el, {
   storage = defaultStorage(),
   createEngine = () => new Engine(createStockfishWorker),
   delay = () => 400 + Math.random() * 300,
+  flipDelay = (afterCapture) => (afterCapture ? 750 : 350),
 } = {}) {
   const st = {
     screen: 'intro', battle: null, setup: { level: 3, color: 'w' }, newPc: false, newDuo: false,
@@ -28,6 +29,9 @@ export function mountBattle(el, {
   let board = null;
   let token = 0;
   let disposed = false;
+  let shown = 'w'; // orientace, ve které je šachovnice právě nakreslená
+  let turning = false;
+  let flipTimer = null;
 
   const fen = () => replay(st.battle).fen();
   const slot = () => st.battle.mode;
@@ -37,6 +41,26 @@ export function mountBattle(el, {
     return st.settings.flip ? replay(b).turn() : 'w';
   };
   const save = () => saveBattle(slot(), st.battle, storage);
+
+  /**
+   * Otočí šachovnici k hráči na tahu — až po chvilce (ať je vidět tah a braní).
+   * cm-chessboard zvládá jen jedno otáčení naráz, proto se po dokončení zkontroluje, jestli je potřeba další.
+   */
+  function syncOrientation(wait = 0) {
+    clearTimeout(flipTimer);
+    flipTimer = setTimeout(async () => {
+      if (disposed || !board || turning || st.screen !== 'play') return;
+      const want = orientation();
+      if (want === shown) return;
+      turning = true;
+      const b = board;
+      try { await b.setOrientation(want, true); } catch { /* nic */ }
+      turning = false;
+      if (b !== board) return;
+      shown = want;
+      syncOrientation(0);
+    }, wait);
+  }
 
   function renderIntro() {
     const { pc, duo } = loadBattles(storage);
@@ -104,6 +128,9 @@ export function mountBattle(el, {
     st.screen = 'play';
     st.confirmResign = false;
     st.engineError = false;
+    clearTimeout(flipTimer);
+    turning = false;
+    shown = orientation();
     el.innerHTML = '<div class="lesson-play battle-play"><div class="battle-board-wrap"><div id="battle-board" class="board"></div></div><div id="battle-panel" class="lesson-side panel"></div></div>';
     board = createBoard(el.querySelector('#battle-board'), {
       getFen: fen,
@@ -126,8 +153,8 @@ export function mountBattle(el, {
     st.battle = res.battle;
     save();
     board.setPosition(fen(), !byPlayer);
-    if (st.battle.mode === 'duo') board.setOrientation(orientation());
-    if (res.capture) captureFx(el.querySelector('.battle-board-wrap'), res.capture.square, orientation(), { sound: st.settings.sound });
+    if (res.capture) captureFx(el.querySelector('.battle-board-wrap'), res.capture.square, shown, { sound: st.settings.sound });
+    syncOrientation(flipDelay(!!res.capture));
     renderPanel();
     maybeBot();
   }
@@ -194,7 +221,7 @@ export function mountBattle(el, {
       st.battle = undo(st.battle);
       save();
       board.setPosition(fen(), false);
-      board.setOrientation(orientation());
+      syncOrientation(0);
       renderPanel();
       maybeBot();
     },
@@ -213,7 +240,7 @@ export function mountBattle(el, {
     'toggle-flip': () => {
       st.settings = { ...st.settings, flip: !st.settings.flip };
       saveSettings({ flip: st.settings.flip }, storage);
-      board.setOrientation(orientation());
+      syncOrientation(0);
       renderPanel();
     },
     'toggle-sound': () => {
@@ -239,6 +266,7 @@ export function mountBattle(el, {
   return () => {
     disposed = true;
     token++;
+    clearTimeout(flipTimer);
     el.onclick = null;
     try { engine?.terminate(); } catch { /* nic */ }
   };

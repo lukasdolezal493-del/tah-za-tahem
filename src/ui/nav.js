@@ -5,6 +5,7 @@ const TABS = [
   { id: 'lekce', label: 'Lekce', icon: '❦' },
   { id: 'dril', label: 'Dril', icon: '⚔' },
   { id: 'ulohy', label: 'Úlohy', icon: '✠' },
+  { id: 'bitva', label: 'Bitva', icon: '♜' },
 ];
 
 // Za ikonou je výběr varianty U+FE0E: znak se kreslí jako text, ne jako barevné emoji.

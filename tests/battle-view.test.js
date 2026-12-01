@@ -36,7 +36,7 @@ function startPc(opts = {}) {
   const storage = opts.storage ?? mem();
   const engine = fakeEngine(opts);
   const onAnalyse = vi.fn();
-  const cleanup = mountBattle(el, { storage, createEngine: () => engine, onAnalyse, delay: () => 0 });
+  const cleanup = mountBattle(el, { storage, createEngine: () => engine, onAnalyse, delay: () => 0, flipDelay: () => 0 });
   return { el, storage, engine, onAnalyse, cleanup };
 }
 
@@ -101,12 +101,14 @@ describe('Bitva', () => {
     expect(t.engine.asked).toHaveLength(0);
   });
 
-  test('dva hráči: šachovnice se otáčí k hráči na tahu, jde vypnout', () => {
+  test('dva hráči: šachovnice se otáčí k hráči na tahu, jde vypnout', async () => {
     const t = startPc();
     click(t.el, '[data-action="duo-start"]');
     boardHooks.onMove('e2e4');
+    await flush();
     expect(boardHooks.orientation).toBe('b');
     click(t.el, '[data-action="toggle-flip"]');
+    await flush();
     expect(boardHooks.orientation).toBe('w');
     expect(slots(t.storage).settings.flip).toBe(false);
   });
@@ -129,6 +131,19 @@ describe('Bitva', () => {
     for (const u of ['e2e4', 'a7a6', 'e4e5', 'd7d5', 'e5d6']) boardHooks.onMove(u);
     expect(fxCalls).toHaveLength(1);
     expect(fxCalls[0][1]).toBe('d5');
+  });
+
+  test('efekt braní se kreslí v orientaci, která je právě vidět', async () => {
+    const t = startPc();
+    click(t.el, '[data-action="duo-start"]');
+    boardHooks.onMove('e2e4');
+    await flush();
+    boardHooks.onMove('d7d5');
+    await flush();
+    boardHooks.onMove('e4d5');
+    expect(fxCalls[0][2]).toBe('w');
+    await flush();
+    expect(boardHooks.orientation).toBe('b');
   });
 
   test('zavření během přemýšlení počítače → žádný tah', async () => {

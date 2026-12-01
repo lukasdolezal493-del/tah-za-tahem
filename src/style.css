@@ -259,7 +259,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--blood); width:
 @media (max-width: 599px) {
   body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
   #nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #0d0704; border-top: 2px solid var(--frame); padding-bottom: env(safe-area-inset-bottom); }
-  .tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; overflow: visible; }
+  .tabs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0; overflow: visible; }
   .tab { flex-direction: column; justify-content: center; min-height: 58px; padding: 4px 0; font-size: 0.6rem; letter-spacing: 0.04em; color: #9c8458; border: none; }
   .tab.active { color: var(--gold); }
   .tab-ic { display: block; font-family: 'Segoe UI Symbol', 'DejaVu Sans', serif; font-size: 1.25rem; line-height: 1.15; font-variant-emoji: text; }
