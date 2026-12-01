@@ -5,7 +5,7 @@ const boardHooks = {};
 vi.mock('../src/ui/board.js', () => ({
   createBoard: (_el, hooks) => {
     Object.assign(boardHooks, hooks);
-    return { setPosition() {}, flip() {}, setOrientation(c) { boardHooks.orientation = c; }, showArrow() {}, clearArrows() {} };
+    return { setPosition() {}, flip() {}, setOrientation(c) { if (c === 'b' && boardHooks.failBlack) throw new Error('šachovnice spadla'); boardHooks.orientation = c; }, showArrow() {}, clearArrows() {} };
   },
 }));
 
@@ -214,6 +214,49 @@ describe('rozbor si pamatuje, kde jsi skončil', () => {
     const r3 = document.createElement('div');
     startApp(r3);
     expect(r3.querySelector('#moves').textContent).toBe('');
+  });
+  test('poškozená paměť se nikdy nepřepíše bez zálohy', () => {
+    localStorage.setItem('tzt-rozbor-v1', '{nesmysl');
+    startApp(document.createElement('div'));
+    expect(JSON.parse(localStorage.getItem('tzt-rozbor-zaloha')).raw).toBe('{nesmysl');
+    const bad = JSON.stringify({ v: 1, startFen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', uci: ['e2e4', 'e2e5'], idx: 1 });
+    localStorage.setItem('tzt-rozbor-v1', bad);
+    const r = document.createElement('div');
+    startApp(r);
+    boardHooks.onMove('d2d4'); // nový tah přepíše paměť — záloha musí zůstat
+    expect(JSON.parse(localStorage.getItem('tzt-rozbor-zaloha')).raw).toBe(bad);
+  });
+  test('když nejde otevřít partie, ukážou se aspoň tahy a rozbory a nic se nesmaže', () => {
+    const r1 = document.createElement('div');
+    openGame(r1, '1. e4 e5 2. Nf3 Nc6');
+    const saved = JSON.parse(localStorage.getItem('tzt-rozbor-v1'));
+    saved.game.myColor = 'b';
+    saved.reviews[0] = { label: 'best', note: 'uložený rozbor' };
+    saved.idx = 2;
+    const raw = JSON.stringify(saved);
+    localStorage.setItem('tzt-rozbor-v1', raw);
+    boardHooks.failBlack = true;
+    try {
+      const r2 = document.createElement('div');
+      expect(() => startApp(r2)).not.toThrow();
+      expect(r2.querySelector('#moves').textContent).toContain('1. e4 e5');
+      expect(JSON.parse(localStorage.getItem('tzt-rozbor-v1')).uci).toHaveLength(4);
+      expect(JSON.parse(localStorage.getItem('tzt-rozbor-zaloha')).raw).toBe(raw);
+      expect(JSON.parse(localStorage.getItem('tzt-rozbor-v1')).reviews[0].note).toBe('uložený rozbor');
+    } finally {
+      boardHooks.failBlack = false;
+    }
+  });
+  test('rozbor tahu, který nejde vykreslit, nesmaže tahy', () => {
+    const r1 = document.createElement('div');
+    openGame(r1, '1. e4 e5 2. Nf3 Nc6');
+    const saved = JSON.parse(localStorage.getItem('tzt-rozbor-v1'));
+    saved.reviews = saved.reviews.map((r, i) => (i === 1 ? { label: { a: 1 }, reasons: 5, better: 7, punishLineUci: 3 } : r));
+    saved.idx = 2;
+    localStorage.setItem('tzt-rozbor-v1', JSON.stringify(saved));
+    const r2 = document.createElement('div');
+    expect(() => startApp(r2)).not.toThrow();
+    expect(r2.querySelectorAll('#moves [data-goto]').length + r2.querySelector('#moves').textContent.length).toBeGreaterThan(0);
   });
   test('poškozená paměť → prázdný rozbor, nespadne', () => {
     localStorage.setItem('tzt-rozbor-v1', '{nesmysl');

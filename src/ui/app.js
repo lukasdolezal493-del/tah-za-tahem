@@ -38,6 +38,8 @@ const LAYOUT = `
 
 /** Rozbor. Vrací { loadGame } pro otevření partie z chess.com. */
 const SAVE_KEY = 'tzt-rozbor-v1';
+/** Sem se uloží původní rozbor, když ho obnova nezvládne — ať se nikdy neztratí. */
+const BACKUP_KEY = 'tzt-rozbor-zaloha';
 const defaultStorage = () => {
   try {
     return typeof localStorage !== 'undefined' ? localStorage : null;
@@ -50,6 +52,7 @@ export function startApp(root, { onScanned = () => {}, storage = defaultStorage(
   root.innerHTML = LAYOUT;
   const $ = (id) => root.querySelector('#' + id);
   const state = { fens: [START], moves: [], idx: 0, line: null, engineError: false, db: null, game: null };
+  let restoring = false; // během obnovy se neukládá (rozpracovaný stav by přepsal uložený rozbor)
 
   let engine;
   let engineReady = Promise.reject(new Error('engine'));
@@ -359,6 +362,7 @@ export function startApp(root, { onScanned = () => {}, storage = defaultStorage(
 
   /** Uloží rozbor (partie nebo volná hra, pozice, rozbory tahů, klíčové okamžiky), ať jde navázat po zavření appky. */
   function save() {
+    if (restoring) return;
     try {
       const g = state.game;
       const base = g?.branched ?? { fens: state.fens, moves: state.moves, idx: state.idx };
@@ -373,36 +377,75 @@ export function startApp(root, { onScanned = () => {}, storage = defaultStorage(
     } catch { /* plné nebo zakázané úložiště — rozbor se jen neuloží */ }
   }
 
-  /** Obnoví uložený rozbor; poškozená data → prázdná šachovnice. */
+  /** Obnoví uložený rozbor. Když obnova selže, původní data se nejdřív zazálohují (tzt-rozbor-zaloha)
+   *  a appka ukáže aspoň tahy bez partie — uložený rozbor se nikdy nepřepíše prázdnou šachovnicí. */
   function restore() {
-    let d = null;
-    try { d = JSON.parse(storage?.getItem(SAVE_KEY) ?? 'null'); } catch { return; }
-    if (!d || d.v !== 1 || !Array.isArray(d.uci) || !d.uci.length) return;
+    let raw = null;
+    try { raw = storage?.getItem(SAVE_KEY) ?? null; } catch { return; }
+    if (!raw) return;
+    const backup = (why) => {
+      try {
+        const old = JSON.parse(storage.getItem(BACKUP_KEY) ?? 'null');
+        if (old?.raw === raw) return;
+        storage.setItem(BACKUP_KEY, JSON.stringify({ at: new Date().toISOString(), why: String(why?.message ?? why), raw }));
+      } catch { /* úložiště nejde — nic víc nezmůžeme */ }
+    };
+    let d;
+    try { d = JSON.parse(raw); } catch (e) { backup(e); return; }
+    if (!d || d.v !== 1 || !Array.isArray(d.uci)) { backup('neznámý formát'); return; }
+    if (!d.uci.length) return;
+    restoring = true;
     try {
-      const c = new Chess(d.startFen ?? START);
-      const fens = [c.fen()];
-      const sanEn = [];
-      for (const u of d.uci) {
-        const m = c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
-        sanEn.push(m.san);
-        fens.push(c.fen());
+      let fens;
+      let sanEn;
+      try {
+        const c = new Chess(d.startFen ?? START);
+        fens = [c.fen()];
+        sanEn = [];
+        for (const u of d.uci) {
+          const m = c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+          sanEn.push(m.san);
+          fens.push(c.fen());
+        }
+      } catch (e) {
+        // tahy nejdou přehrát → prázdná šachovnice, ale data zůstanou v záloze
+        backup(e);
+        clearGame();
+        state.fens = [START];
+        state.moves = [];
+        goTo(0);
+        return;
       }
-      if (d.game) {
-        loadGame({ fens, uci: d.uci, sanEn, myColor: d.game.myColor === 'b' ? 'b' : 'w', title: String(d.game.title ?? ''), meta: d.game.meta ?? null });
-        if (Array.isArray(d.game.moments)) state.game.moments = d.game.moments;
-      } else {
+      const freePlay = () => {
         state.fens = fens;
         state.moves = d.uci.map((u, i) => ({ uci: u, san: toCzechSan(sanEn[i]), review: null, loading: false }));
+      };
+      if (d.game) {
+        try {
+          loadGame({ fens, uci: d.uci, sanEn, myColor: d.game.myColor === 'b' ? 'b' : 'w', title: String(d.game.title ?? ''), meta: d.game.meta ?? null });
+          if (Array.isArray(d.game.moments)) state.game.moments = d.game.moments;
+        } catch (e) {
+          // partie nejde otevřít → aspoň tahy a rozbory jako volná hra
+          backup(e);
+          clearGame();
+          freePlay();
+        }
+      } else {
+        freePlay();
       }
       (Array.isArray(d.reviews) ? d.reviews : []).forEach((r, i) => {
         if (r && typeof r === 'object' && state.moves[i]) state.moves[i].review = r;
       });
-      goTo(Number.isInteger(d.idx) ? d.idx : 0);
-    } catch {
-      clearGame();
-      state.fens = [START];
-      state.moves = [];
-      goTo(0);
+      try {
+        goTo(Number.isInteger(d.idx) ? d.idx : 0);
+      } catch (e) {
+        // nejde vykreslit (třeba rozbor ze starší verze) → zahodit jen hodnocení, tahy zůstanou
+        backup(e);
+        state.moves.forEach((m) => { m.review = null; });
+        try { goTo(Number.isInteger(d.idx) ? d.idx : 0); } catch { /* zůstane, co jde */ }
+      }
+    } finally {
+      restoring = false;
     }
   }
 
