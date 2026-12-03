@@ -355,3 +355,14 @@ dialog, .cm-chessboard .promotion-dialog { color: var(--text); }
 @media (min-width: 900px) {
   .lesson-play .battle-board-wrap { flex: 0 0 520px; margin: 0; }
 }
+
+/* Oznámení o denních úkolech */
+#toasts { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 100;
+  display: flex; flex-direction: column; gap: 6px; align-items: center; width: max-content; max-width: calc(100vw - 24px); pointer-events: none; }
+.toast { display: block; padding: 10px 16px; background: var(--card); color: var(--text); border: 2px solid var(--frame);
+  font-family: var(--font-body); font-weight: 600; font-size: 1.05rem; box-shadow: 0 4px 14px rgba(0,0,0,0.6);
+  text-decoration: none; text-align: center; animation: toast-in 0.25s ease-out; }
+.toast-done, .toast-full { pointer-events: auto; border-color: var(--gold); color: var(--gold); min-height: 44px; }
+.toast-full { background: linear-gradient(var(--blood), var(--blood-dark)); color: #f3dc92; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }

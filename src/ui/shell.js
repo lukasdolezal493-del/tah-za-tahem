@@ -14,9 +14,11 @@ import { mountPath } from './path-view.js';
 import { mountExam } from './exam-view.js';
 import { recordEvent, loadToday } from '../program/events.js';
 import { mountBattle } from './battle-view.js';
+import { listenToasts } from './toast.js';
 
 /** Kostra appky: hlavička se záložkami a čtyři pohledy. Rozbor zůstává naživu při přepínání. */
 export function startShell(root) {
+  listenToasts();
   root.innerHTML = `
     <header class="top">
       <div class="brand"><h1>Tah za tahem</h1><p class="sub">Šachový trenér</p></div>

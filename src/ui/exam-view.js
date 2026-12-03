@@ -29,7 +29,7 @@ export function mountExam(container, { storage, fetchFn, delay = 400, date = new
   let phase = 'loading'; // loading | play | opponent | answered | result | blocked | error
   let msg = '';
   const later = (fn) => timers.push(setTimeout(fn, delay));
-  const state = () => loadToday({ storage, date });
+  const state = () => loadToday({ storage, date, quiet: true });
   const run = () => state().examRun;
 
   const back = '<a class="back" href="#cesta">← Cesta</a>';

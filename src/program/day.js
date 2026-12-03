@@ -185,3 +185,23 @@ export function displayStreak(state, key) {
   if (gap > 0 && freezes < gap) return { length: 0, freezes, broken: true };
   return { length, freezes, broken: false };
 }
+
+const SHORT = { zahajeni: 'Zahájení', ulohy: 'Úlohy dne', partie: 'Partie' };
+
+/** Co oznámit po události: posun v úkolu („2/3“), splněný úkol, splněný celý den. */
+export function taskNotes(before, after) {
+  if (before.day?.date !== after.day?.date) return [];
+  const prev = Object.fromEntries(taskProgress(before).map((t) => [t.id, t]));
+  const notes = [];
+  for (const t of taskProgress(after)) {
+    const p = prev[t.id];
+    const name = t.kind === 'nahrada' ? 'Úlohy navíc' : SHORT[t.id];
+    if (t.done && !before.day.done.includes(t.id) && after.day.done.includes(t.id)) {
+      notes.push({ kind: 'done', task: t.id, text: `✔ ${name} splněno · +${XP.task} b. · Dnes ›` });
+    } else if (!t.done && p && t.count > p.count) {
+      notes.push({ kind: 'progress', task: t.id, text: `${name}: ${t.count}/${t.target}` });
+    }
+  }
+  if (after.day.full && !before.day.full) notes.push({ kind: 'full', task: 'den', text: `🔥 Celý den splněn! +${XP.fullDay} b.` });
+  return notes;
+}

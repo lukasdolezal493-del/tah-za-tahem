@@ -1,6 +1,7 @@
 // Tenká vrstva nad localStorage: načti program, zajisti dnešní den, zpracuj událost, ulož.
 import { loadProgram, saveProgram } from '../puzzles/progress.js';
-import { normalizeProgram, ensureDay, applyEvent, dayKey } from './day.js';
+import { normalizeProgram, ensureDay, applyEvent, dayKey, taskNotes } from './day.js';
+import { NOTE_EVENT } from '../ui/toast.js';
 import { loadChoice, selectedLessons } from '../repertoire/choice.js';
 import { LESSONS } from '../lessons/index.js';
 import { loadProgress, lessonMastery } from '../drill/srs.js';
@@ -16,9 +17,14 @@ export function loadToday({ storage, date = new Date(), hasRepertoire } = {}) {
 }
 
 /** Zapíše událost dne (dril, úloha, partie) a vrátí nový stav. */
-export function recordEvent(event, { storage, now = Date.now(), date = new Date(), hasRepertoire } = {}) {
-  const s = applyEvent(loadToday({ storage, date, hasRepertoire }), event, now);
+export function recordEvent(event, { storage, now = Date.now(), date = new Date(), hasRepertoire, quiet = false } = {}) {
+  const before = loadToday({ storage, date, hasRepertoire });
+  const s = applyEvent(before, event, now);
   saveProgram(s, storage);
+  const notes = quiet ? [] : taskNotes(before, s);
+  if (notes.length && typeof window !== 'undefined' && typeof CustomEvent === 'function') {
+    window.dispatchEvent(new CustomEvent(NOTE_EVENT, { detail: notes }));
+  }
   return s;
 }
 
