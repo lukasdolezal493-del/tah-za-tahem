@@ -380,3 +380,67 @@ dialog, .cm-chessboard .promotion-dialog { color: var(--text); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(-14px) scale(0.92); } to { opacity: 1; transform: none; } }
 @keyframes ic-forge { 0% { transform: scale(2) rotate(-25deg); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .toast, .toast-ic.new { animation: none; } }
+
+/* Vzácnost odměn */
+.r-zakladni { --rar: #b89c6a; } .r-bezna { --rar: #a8a398; } .r-neobvykla { --rar: #6fb35a; }
+.r-vzacna { --rar: #5f9be0; } .r-epicka { --rar: #b77ae0; } .r-legendarni { --rar: #f0a63a; }
+
+/* Cesta slávy (Dnes) */
+.glory { margin: 6px 0 14px; padding: 10px 12px 6px; border: 1px solid var(--frame); background: linear-gradient(180deg, #2a1a10, #1a100a); }
+.gl-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.gl-top h3 { margin: 0; font-family: var(--font-head); font-weight: 600; font-size: 1.3rem; color: var(--gold); }
+.gl-link { color: var(--gold-soft); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px; }
+.gl-next-line { margin: 0 0 8px; }
+.gl-rarity, .col-rarity { display: inline-block; font-size: 0.8rem; padding: 0 6px; border: 1px solid var(--rar); color: var(--rar); white-space: nowrap; }
+.gl-track { list-style: none; display: flex; gap: 0; margin: 0; padding: 4px 2px 8px; overflow-x: auto; scrollbar-width: thin; }
+.gl-item { position: relative; flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 58px; }
+.gl-item + .gl-item::before { content: ''; position: absolute; top: 25px; right: 50%; width: 100%; height: 3px; background: #3d2a18; z-index: 0; }
+.gl-item.gl-owned + .gl-item::before, .gl-item.gl-owned + .gl-item.gl-owned::before { background: var(--gold-dark); }
+.gl-medal { position: relative; z-index: 1; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, #4a3020, #1c110a); border: 2px solid var(--rar); }
+.gl-medal .rw-board { width: 26px; height: 26px; }
+.gl-medal .rw-pieces { display: flex; }
+.gl-medal .rw-pieces svg { width: 22px; height: 22px; margin: 0 -3px; }
+.gl-locked .gl-medal > :not(.gl-lock) { filter: grayscale(1) brightness(0.55); }
+.gl-locked .gl-medal { border-color: #4a3622; }
+.gl-owned .gl-medal { box-shadow: 0 0 8px rgba(232,198,106,0.45); }
+.gl-next .gl-medal { width: 56px; height: 56px; margin-top: -3px; box-shadow: 0 0 0 2px #1a100a, 0 0 14px var(--rar); animation: gl-pulse 2.2s ease-in-out infinite; }
+.gl-check, .gl-lock { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 0.75rem; }
+.gl-check { background: var(--gold); color: #2a1505; font-weight: 800; }
+.gl-lock { background: #2a1b10; border: 1px solid #4a3622; }
+.gl-day { font-family: var(--font-label); font-weight: 800; font-size: 0.85rem; color: var(--muted); }
+.gl-owned .gl-day { color: var(--gold); }
+.gl-next .gl-day { color: var(--text); }
+@keyframes gl-pulse { 50% { box-shadow: 0 0 0 2px #1a100a, 0 0 22px var(--rar); } }
+@media (prefers-reduced-motion: reduce) { .gl-next .gl-medal { animation: none; } }
+
+/* Oznámení: odměna */
+.toast-reward { margin: 6px auto 4px; display: flex; justify-content: center; }
+.toast-reward .rw-board { width: 64px; height: 64px; }
+.toast-reward .rw-pieces svg { width: 46px; height: 46px; }
+.toast-reward { animation: ic-forge 0.8s ease-out; }
+.toast-reward + .toast-text { color: var(--gold); }
+
+/* Sbírka */
+.col-h { font-family: var(--font-head); font-weight: 600; font-size: 1.3rem; color: var(--gold); margin: 16px 0 8px; }
+.col-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.col-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 8px; text-align: center;
+  background: var(--card); color: var(--text); border: 2px solid var(--rar); font: inherit; cursor: pointer; min-height: 44px; }
+.col-card .rw-board { width: 84px; height: 84px; }
+.col-card .rw-pieces { display: flex; flex-wrap: wrap; justify-content: center; width: 96px; }
+.col-card .rw-pieces svg { width: 44px; height: 44px; }
+.col-name { font-weight: 600; font-size: 1.05rem; }
+.col-date { color: var(--muted); }
+.col-use { color: var(--gold-soft); font-weight: 600; }
+.col-active { color: #2a1505; background: var(--gold); padding: 0 8px; font-weight: 700; }
+.col-on { box-shadow: 0 0 0 2px var(--gold), 0 0 14px rgba(232,198,106,0.4); }
+.col-locked { cursor: default; border-color: #4a3622; }
+.col-locked > .rw-prev { filter: grayscale(1) brightness(0.55); }
+.col-locked .col-name { color: var(--muted); }
+.col-lock { color: var(--muted); font-size: 0.95rem; }
+.col-backup { margin-top: 20px; }
+.col-backup h3 { margin-top: 0; color: var(--gold); }
+.col-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.col-actions label.btn { cursor: pointer; }
+.toast { display: flex; flex-direction: column; align-items: center; }
+.toast-reward .rw-pieces { display: flex; }

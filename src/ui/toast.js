@@ -1,4 +1,7 @@
 // Oznámení o denních úkolech: zlatá plaketa nahoře s meči / štíty („Druhý meč ze tří“, „Splněno“).
+import { REWARDS } from '../program/rewards.js';
+import { rewardPreview } from './glory.js';
+
 export const NOTE_EVENT = 'tzt-ukol';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -42,7 +45,7 @@ export function showToast(note, { doc = document, ms } = {}) {
   const el = doc.createElement(note.kind === 'progress' ? 'div' : 'a');
   if (note.task) el.dataset.task = note.task;
   el.className = `toast toast-${note.kind}`;
-  if (note.kind !== 'progress') el.href = '#dnes';
+  if (note.kind !== 'progress') el.href = note.href ?? '#dnes';
   if (note.head) el.appendChild(part(doc, 'div', 'toast-head', note.head));
   if (note.icon && note.target) {
     const row = part(doc, 'div', 'toast-icons');
@@ -51,9 +54,15 @@ export function showToast(note, { doc = document, ms } = {}) {
     }
     el.appendChild(row);
   }
+  const rw = note.reward && REWARDS.find((r) => r.id === note.reward);
+  if (rw) {
+    const prev = part(doc, 'div', 'toast-reward');
+    prev.innerHTML = rewardPreview(rw, { n: 4, pieces: ['wk', 'wq', 'bn'] }); // vlastní konstanty, žádný vstup uživatele
+    el.appendChild(prev);
+  }
   el.appendChild(part(doc, 'div', 'toast-text', note.text));
   box.appendChild(el);
-  const life = ms ?? (note.kind === 'progress' ? 2600 : 4500);
+  const life = ms ?? (note.kind === 'progress' ? 2600 : note.kind === 'reward' ? 6500 : 4500);
   setTimeout(() => el.remove(), life);
   return el;
 }

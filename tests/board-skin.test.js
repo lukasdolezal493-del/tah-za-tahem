@@ -8,7 +8,7 @@ const mem = (init) => {
 
 describe('loadBoardSkin', () => {
   it('nabídka skinů a klíč', () => {
-    expect(BOARD_SKINS).toEqual(['pergamen', 'ocel', 'kovarna', 'tmave-drevo']);
+    expect(BOARD_SKINS).toEqual(['pergamen', 'ocel', 'kovarna', 'tmave-drevo', 'mramor']);
     expect(VZHLED_KEY).toBe('tzt-vzhled-v1');
   });
   it('výchozí je pergamen', () => {

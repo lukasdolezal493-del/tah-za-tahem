@@ -7,13 +7,17 @@ import { examStatus } from '../program/exam.js';
 import { selectedMasteries } from '../program/events.js';
 import { roman } from './roman.js';
 import { shortStatus } from './path-view.js';
+import { renderGlory } from './glory.js';
+import { unlockByStreak } from '../program/rewards.js';
+import { rewardNote } from '../program/day.js';
+import { showToast } from './toast.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const HREF = { zahajeni: '#dril', ulohy: '#dnes/ulohy', nahrada: '#dnes/ulohy', partie: '#partie' };
 const days = (n) => (n === 1 ? 'den' : n >= 2 && n <= 4 ? 'dny' : 'dní');
 
 /** Obrazovka Dnes (čistá funkce). */
-export function renderToday({ streak, xp, dayXp, stage, stageInfo = '', tasks, partieChecking }) {
+export function renderToday({ streak, xp, dayXp, stage, stageInfo = '', tasks, partieChecking, glory = '' }) {
   const streakLine = streak.broken
     ? '<p class="streak streak-broken">Série se přerušila — začni dnes novou.</p>'
     : `<p class="streak"><span class="streak-fire">🔥 ${streak.length}</span> ${days(streak.length)} v řadě${streak.freezes ? ` · ❄ ${streak.freezes}× zmražení` : ''}</p>`;
@@ -35,6 +39,7 @@ export function renderToday({ streak, xp, dayXp, stage, stageInfo = '', tasks, p
   return `<a class="stage-banner" href="#cesta" aria-label="Stupeň ${stage.n}: ${esc(stage.title)}"><span class="sb-lbl">Stupeň</span><b>${roman(stage.n)}</b><em>${esc(stage.title)}</em></a>
 <h2 class="page-title">Dnešní výprava</h2>
 ${streakLine}
+${glory}
 <p class="hint">⭐ ${xp} bodů celkem${dayXp ? ` · dnes +${dayXp}` : ''}</p>
 <a class="stage-card" href="#cesta"><span class="stage-card-main"><strong>Stupeň ${roman(stage.n)}: ${esc(stage.title)}</strong>${stage.elo ? ` <small>~${stage.elo}</small>` : ''}<span class="hint">${esc(stageInfo)}</span></span><span class="stage-card-go">Cesta →</span></a>
 <ul class="task-list">${items}</ul>
@@ -55,11 +60,20 @@ const defaultStorage = () => {
 export function mountToday(container, { storage = defaultStorage(), fetchFn = (...a) => globalThis.fetch(...a), date = new Date() } = {}) {
   let alive = true;
   let state = loadToday({ storage, date });
+  // odměny, na které už série má nárok (např. série z doby před sbírkou)
+  const late = unlockByStreak(state, dayKey(date));
+  if (late.unlocked.length) {
+    state = late.state;
+    saveProgram(state, storage);
+    if (typeof document !== 'undefined') for (const r of late.unlocked) showToast(rewardNote(r));
+  }
   const draw = (checking = false) => {
     if (!alive) return;
     const stage = STAGES[state.stage - 1];
+    const streak = displayStreak(state, dayKey(date));
     container.innerHTML = renderToday({
-      streak: displayStreak(state, dayKey(date)), xp: state.xp, dayXp: state.day.xp,
+      glory: renderGlory(state, streak.length),
+      streak, xp: state.xp, dayXp: state.day.xp,
       stage, stageInfo: shortStatus(examStatus(state, dayKey(date), { masteries: selectedMasteries(storage) })), tasks: taskProgress(state), partieChecking: checking,
     });
   };

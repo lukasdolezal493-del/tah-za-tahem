@@ -1,6 +1,7 @@
 // Denní trénink: sestavení dne, události, body a série. Čisté funkce bez DOM.
 import { STAGES } from './stages.js';
 import { THEMES } from '../puzzles/themes.js';
+import { normalizeCollection, unlockByStreak, REWARDS } from './rewards.js';
 
 export const XP = { puzzle: 10, task: 20, fullDay: 30 };
 export const TARGET = { zahajeni: 3, ulohy: 6, nahrada: 3 };
@@ -41,6 +42,7 @@ export function normalizeProgram(raw) {
     passed: isObj(r.passed) ? Object.fromEntries(Object.entries(r.passed).filter(([k, v]) => /^[1-7]$/.test(k) && isKey(v))) : {},
     examTries: isKey(r.examTries) ? r.examTries : null,
     examRun: normalizeRun(r.examRun),
+    collection: normalizeCollection(r.collection),
   };
 }
 
@@ -174,7 +176,7 @@ export function applyEvent(state, ev, now) {
     s.xp += XP.fullDay;
     d.xp += XP.fullDay;
   }
-  return s;
+  return unlockByStreak(s, d.date).state;
 }
 
 /** Série k zobrazení: přerušená (bez dost zmražení) = 0. */
@@ -208,6 +210,15 @@ export function taskNotes(before, after) {
       notes.push({ ...base, kind: 'progress', text });
     }
   }
+  const had = normalizeCollection(before.collection).unlocked;
+  const has = normalizeCollection(after.collection).unlocked;
+  for (const r of REWARDS) if (has[r.id] && !had[r.id]) notes.push(rewardNote(r));
   if (after.day.full && !before.day.full) notes.push({ kind: 'full', task: 'den', head: 'Den dobyt', text: `🔥 Všechny úkoly splněny · +${XP.fullDay} b.` });
   return notes;
+}
+
+const dni = (n) => (n === 1 ? 'den' : n >= 2 && n <= 4 ? 'dny' : 'dní');
+/** Oznámení o nové odměně ze sbírky. */
+export function rewardNote(r) {
+  return { kind: 'reward', task: 'odmena-' + r.id, head: `${r.days} ${dni(r.days)} v řadě!`, reward: r.id, text: `Odemčeno: ${r.title} · Sbírka ›`, href: '#sbirka' };
 }

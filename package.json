@@ -10,7 +10,7 @@
     "build": "vite build && node scripts/sw-build.mjs",
     "preview": "vite preview",
     "test": "vitest run",
-    "postinstall": "node scripts/copy-stockfish.mjs",
+    "postinstall": "node scripts/copy-stockfish.mjs && node scripts/build-pieces.mjs",
     "openings": "node scripts/build-openings.mjs",
     "verify-lessons": "node scripts/verify-lessons.mjs",
     "tree-stats": "node scripts/tree-stats.mjs",

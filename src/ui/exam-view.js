@@ -7,6 +7,8 @@ import { loadProgram, saveProgram, recordPuzzle } from '../puzzles/progress.js';
 import { loadTheme } from '../puzzles/loader.js';
 import { startPuzzle, checkMove } from '../puzzles/puzzle.js';
 import { createBoard } from './board.js';
+import { showToast } from './toast.js';
+import { roman } from './roman.js';
 import { toCzechSan, describeSan } from '../chess/notation.js';
 import { reasonText } from './path-view.js';
 
@@ -80,6 +82,7 @@ export function mountExam(container, { storage, fetchFn, delay = 400, date = new
       const next = STAGES[res.state.stage - 1];
       const head = correct ? '<p class="fb fb-ok">Správně!</p>' : '<p class="fb fb-wrong">Špatně.</p>';
       if (res.passed) {
+        if (next.n !== stage.n) showToast({ kind: 'full', task: 'stupen', head: `Stupeň ${roman(next.n)}: ${next.title}`, text: `⚔ Postup! +${EXAM.xp} b.`, href: '#cesta' });
         msg = `${head}<div class="exam-result exam-pass"><h3>Stupeň ${stage.n} splněn! 🎉</h3><p>Správně ${res.correct}/${EXAM.count} · ⭐ +${EXAM.xp} bodů.</p>
 ${next.n !== stage.n ? `<p>Nový stupeň ${next.n}: <strong>${esc(next.title)}</strong> (~${next.elo}).</p>` : '<p>Prošel jsi celou cestu!</p>'}
 <a class="btn btn-primary" href="#dnes">Na dnešní trénink</a></div>`;
