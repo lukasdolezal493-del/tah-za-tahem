@@ -356,13 +356,27 @@ dialog, .cm-chessboard .promotion-dialog { color: var(--text); }
   .lesson-play .battle-board-wrap { flex: 0 0 520px; margin: 0; }
 }
 
-/* Oznámení o denních úkolech */
+/* Oznámení o denních úkolech: zlatá plaketa s meči / štíty */
 #toasts { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 100;
   display: flex; flex-direction: column; gap: 6px; align-items: center; width: max-content; max-width: calc(100vw - 24px); pointer-events: none; }
-.toast { display: block; padding: 10px 16px; background: var(--card); color: var(--text); border: 2px solid var(--frame);
-  font-family: var(--font-body); font-weight: 600; font-size: 1.05rem; box-shadow: 0 4px 14px rgba(0,0,0,0.6);
-  text-decoration: none; text-align: center; animation: toast-in 0.25s ease-out; }
-.toast-done, .toast-full { pointer-events: auto; border-color: var(--gold); color: var(--gold); min-height: 44px; }
-.toast-full { background: linear-gradient(var(--blood), var(--blood-dark)); color: #f3dc92; }
-@keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
+.toast { display: block; min-width: 230px; padding: 10px 22px 12px; text-align: center; text-decoration: none; color: var(--text);
+  background: radial-gradient(ellipse at top, #4a2f1a, var(--card) 60%, #1c110a);
+  border: 2px solid var(--gold-dark); outline: 1px solid var(--frame); outline-offset: 3px;
+  box-shadow: 0 6px 22px rgba(0,0,0,0.75), inset 0 0 18px rgba(232,198,106,0.12);
+  animation: toast-in 0.35s cubic-bezier(.2,1.4,.4,1); }
+.toast-head { font-family: var(--font-head); font-weight: 600; font-size: 1.35rem; line-height: 1.1; color: var(--gold); letter-spacing: 0.02em; }
+.toast-icons { display: flex; justify-content: center; gap: 6px; margin: 6px 0 4px; }
+.toast-ic { width: 34px; height: 34px; }
+.toast-ic.off path { fill: none; stroke: var(--frame); stroke-width: 1.2; }
+.toast-ic { overflow: visible; }
+.toast-ic.on path { fill: var(--gold); }
+.toast-ic.on { filter: drop-shadow(0 0 3px rgba(232,162,58,0.7)); }
+.toast-ic.new { animation: ic-forge 0.7s ease-out; }
+.toast-text { font-family: var(--font-body); font-weight: 600; font-size: 1.05rem; color: var(--text); }
+.toast-done, .toast-full { pointer-events: auto; min-height: 44px; border-color: var(--gold); }
+.toast-done .toast-text { color: var(--gold); }
+.toast-full { background: linear-gradient(var(--blood), var(--blood-dark)); }
+.toast-full .toast-text, .toast-full .toast-head { color: #f3dc92; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-14px) scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes ic-forge { 0% { transform: scale(2) rotate(-25deg); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .toast, .toast-ic.new { animation: none; } }

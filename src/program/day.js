@@ -187,21 +187,27 @@ export function displayStreak(state, key) {
 }
 
 const SHORT = { zahajeni: 'Zahájení', ulohy: 'Úlohy dne', partie: 'Partie' };
+const ORD = ['', 'První', 'Druhý', 'Třetí', 'Čtvrtý', 'Pátý', 'Šestý'];
+const OF = { 3: 'ze tří', 6: 'ze šesti' };
+const NOUN = { sword: 'meč', shield: 'štít' };
 
-/** Co oznámit po události: posun v úkolu („2/3“), splněný úkol, splněný celý den. */
+/** Co oznámit po události: získaný meč/štít úkolu, splněný úkol, splněný celý den. */
 export function taskNotes(before, after) {
   if (before.day?.date !== after.day?.date) return [];
   const prev = Object.fromEntries(taskProgress(before).map((t) => [t.id, t]));
   const notes = [];
   for (const t of taskProgress(after)) {
     const p = prev[t.id];
-    const name = t.kind === 'nahrada' ? 'Úlohy navíc' : SHORT[t.id];
+    const head = t.kind === 'nahrada' ? 'Úlohy navíc' : SHORT[t.id];
+    const icon = t.target > 1 ? (t.id === 'zahajeni' ? 'sword' : 'shield') : null;
+    const base = { task: t.id, head, icon, count: t.count, target: t.target };
     if (t.done && !before.day.done.includes(t.id) && after.day.done.includes(t.id)) {
-      notes.push({ kind: 'done', task: t.id, text: `✔ ${name} splněno · +${XP.task} b. · Dnes ›` });
+      notes.push({ ...base, kind: 'done', text: `Splněno · +${XP.task} b. · Dnes ›` });
     } else if (!t.done && p && t.count > p.count) {
-      notes.push({ kind: 'progress', task: t.id, text: `${name}: ${t.count}/${t.target}` });
+      const text = ORD[t.count] && OF[t.target] ? `${ORD[t.count]} ${NOUN[icon]} ${OF[t.target]}` : `${t.count} z ${t.target}`;
+      notes.push({ ...base, kind: 'progress', text });
     }
   }
-  if (after.day.full && !before.day.full) notes.push({ kind: 'full', task: 'den', text: `🔥 Celý den splněn! +${XP.fullDay} b.` });
+  if (after.day.full && !before.day.full) notes.push({ kind: 'full', task: 'den', head: 'Den dobyt', text: `🔥 Všechny úkoly splněny · +${XP.fullDay} b.` });
   return notes;
 }

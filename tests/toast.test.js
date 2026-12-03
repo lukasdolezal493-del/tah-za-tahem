@@ -9,8 +9,8 @@ const drill = (s) => applyEvent(s, { type: 'drill-line' }, 1);
 describe('oznámení denních úkolů', () => {
   test('posun v zahájení hlásí 1/3 a 2/3', () => {
     const a = fresh(); const b = drill(a); const c = drill(b);
-    expect(taskNotes(a, b)).toEqual([{ kind: 'progress', task: 'zahajeni', text: 'Zahájení: 1/3' }]);
-    expect(taskNotes(b, c)[0].text).toBe('Zahájení: 2/3');
+    expect(taskNotes(a, b)).toEqual([{ kind: 'progress', task: 'zahajeni', head: 'Zahájení', icon: 'sword', count: 1, target: 3, text: 'První meč ze tří' }]);
+    expect(taskNotes(b, c)[0].text).toBe('Druhý meč ze tří');
   });
   test('třetí linie = splněno, další linie už nic nehlásí', () => {
     let s = drill(drill(fresh()));
@@ -18,7 +18,8 @@ describe('oznámení denních úkolů', () => {
     const n = taskNotes(s, done);
     expect(n).toHaveLength(1);
     expect(n[0].kind).toBe('done');
-    expect(n[0].text).toContain('Zahájení splněno');
+    expect(n[0].head).toBe('Zahájení');
+    expect(n[0].text).toContain('Splněno');
     expect(taskNotes(done, drill(done))).toEqual([]);
   });
   test('úlohy dne hlásí 6/6 jako splněno', () => {
@@ -26,7 +27,8 @@ describe('oznámení denních úkolů', () => {
     for (let i = 0; i < 5; i++) s = applyEvent(s, { type: 'puzzle', theme: s.day.theme }, 1);
     const n = taskNotes(s, applyEvent(s, { type: 'puzzle', theme: s.day.theme }, 1));
     expect(n.map((x) => x.kind)).toEqual(['done']);
-    expect(n[0].text).toContain('Úlohy dne');
+    expect(n[0].head).toBe('Úlohy dne');
+    expect(n[0].icon).toBe('shield');
   });
   test('úloha mimo téma dne nic nehlásí', () => {
     const s = fresh();
@@ -39,6 +41,17 @@ describe('oznámení denních úkolů', () => {
     s = drill(drill(s));
     const n = taskNotes(s, drill(s));
     expect(n.map((x) => x.kind)).toEqual(['done', 'full']);
+  });
+  test('úlohy: pátý štít ze šesti', () => {
+    let s = fresh();
+    for (let i = 0; i < 4; i++) s = applyEvent(s, { type: 'puzzle', theme: s.day.theme }, 1);
+    expect(taskNotes(s, applyEvent(s, { type: 'puzzle', theme: s.day.theme }, 1))[0].text).toBe('Pátý štít ze šesti');
+  });
+  test('plaketa: 2 ze 3 = dva zlaté meče a jeden prázdný', () => {
+    const el = showToast({ kind: 'progress', task: 'x', head: 'Zahájení', icon: 'sword', count: 2, target: 3, text: 'Druhý meč ze tří' }, { ms: 50 });
+    expect([...el.querySelectorAll('.toast-ic')].map((i) => i.getAttribute('class'))).toEqual(['toast-ic on', 'toast-ic on new', 'toast-ic off']);
+    expect(el.querySelector('.toast-head').textContent).toBe('Zahájení');
+    el.remove();
   });
   test('bublina: splněný úkol je odkaz na Dnes, posun ne', () => {
     const a = showToast({ kind: 'done', text: 'x' }, { ms: 50 });
