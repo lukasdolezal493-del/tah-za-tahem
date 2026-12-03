@@ -1,6 +1,7 @@
 // Záloha do souboru a obnova: všechno, co si appka pamatuje (program, dril, repertoár, vzhled, bitva, rozbor).
 export const BACKUP_KEYS = ['tzt-program-v1', 'tzt-srs-v1', 'tzt-repertoar-v1', 'tzt-vzhled-v1', 'tzt-bitva-v1', 'tzt-rozbor-v1', 'tzt-chesscom-user'];
 export const BEFORE_RESTORE_KEY = 'tzt-pred-obnovou';
+export const RESTORE_EVENT = 'tzt-obnova';
 const APP = 'tah-za-tahem';
 
 function collect(storage) {
@@ -32,11 +33,17 @@ export function restoreBackup(storage, text) {
   if (!b || b.app !== APP || !b.data || typeof b.data !== 'object') return { ok: false, error: 'Tohle není záloha z Tahu za tahem.' };
   const entries = Object.entries(b.data).filter(([k, v]) => BACKUP_KEYS.includes(k) && typeof v === 'string');
   if (!entries.length) return { ok: false, error: 'Záloha je prázdná.' };
+  const old = collect(storage);
+  const put = (k, v) => (v === undefined ? storage.removeItem?.(k) : storage.setItem(k, v));
   try {
-    storage.setItem(BEFORE_RESTORE_KEY, JSON.stringify({ app: APP, version: 1, created: new Date().toISOString(), data: collect(storage) }));
-    for (const [k, v] of entries) storage.setItem(k, v);
+    const incoming = Object.fromEntries(entries);
+    for (const k of BACKUP_KEYS) put(k, incoming[k]); // co v záloze není, se smaže → stav přesně jako v záloze
   } catch {
-    return { ok: false, error: 'Nepodařilo se uložit (plné úložiště?).' };
+    // půl na půl nenechat: vrátit původní stav
+    for (const k of BACKUP_KEYS) { try { put(k, old[k]); } catch { /* */ } }
+    return { ok: false, error: 'Nepodařilo se uložit (plné úložiště?). Nic se nezměnilo.' };
   }
+  // odložená kopie původního stavu je jen pojistka navíc — když se nevejde, nevadí
+  try { storage.setItem(BEFORE_RESTORE_KEY, JSON.stringify({ app: APP, version: 1, created: new Date().toISOString(), data: old })); } catch { /* */ }
   return { ok: true, count: entries.length, created: typeof b.created === 'string' ? b.created : null };
 }

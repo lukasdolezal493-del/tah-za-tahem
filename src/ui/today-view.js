@@ -65,7 +65,11 @@ export function mountToday(container, { storage = defaultStorage(), fetchFn = (.
   if (late.unlocked.length) {
     state = late.state;
     saveProgram(state, storage);
-    if (typeof document !== 'undefined') for (const r of late.unlocked) showToast(rewardNote(r));
+    if (typeof document !== 'undefined') {
+      const last = late.unlocked[late.unlocked.length - 1];
+      const n = late.unlocked.length;
+      showToast(n === 1 ? rewardNote(last) : { ...rewardNote(last), head: 'Odměny za sérii!', text: `Odemčeno ${n} ${n < 5 ? 'odměny' : 'odměn'} · Sbírka ›` });
+    }
   }
   const draw = (checking = false) => {
     if (!alive) return;

@@ -3,7 +3,7 @@ import { REWARDS, STARTERS, KIND_LABEL, normalizeCollection } from '../program/r
 import { loadProgram } from '../puzzles/progress.js';
 import { BOARD_SKINS, loadBoardSkin, loadPieceSet, saveLook } from './board-skin.js';
 import { rewardPreview, dni, RARITY_CLASS } from './glory.js';
-import { makeBackup, backupName, restoreBackup } from '../program/backup.js';
+import { makeBackup, backupName, restoreBackup, RESTORE_EVENT } from '../program/backup.js';
 
 const fmt = (key) => { const [y, m, d] = key.split('-').map(Number); return `${d}. ${m}. ${y}`; };
 
@@ -82,7 +82,7 @@ export function mountCollection(container, { storage = defaultStorage(), reload 
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      note = '<p class="fb fb-ok">Záloha stažená. Ulož si ji třeba na Disk Google nebo pošli e-mailem sobě.</p>';
+      note = '<p class="fb fb-ok">Stahuju zálohu (soubor tah-za-tahem-zaloha-….json). Ulož si ji třeba na Disk Google nebo pošli e-mailem sobě.</p>';
       draw();
     }
   };
@@ -91,9 +91,9 @@ export function mountCollection(container, { storage = defaultStorage(), reload 
     const file = input?.files?.[0];
     if (!file) return;
     const text = await file.text();
-    if (!confirmFn('Obnovit ze zálohy? Současná data se nahradí daty ze souboru (předchozí stav si appka odloží).')) { input.value = ''; return; }
+    if (!confirmFn('Obnovit ze zálohy? Všechna současná data (série, sbírka, dril, repertoár, rozbor) se nahradí daty ze souboru.')) { input.value = ''; return; }
     const r = restoreBackup(storage, text);
-    if (r.ok) { reload(); return; }
+    if (r.ok) { globalThis.dispatchEvent?.(new Event(RESTORE_EVENT)); reload(); return; }
     note = `<p class="fb fb-wrong">${r.error}</p>`;
     draw();
   };

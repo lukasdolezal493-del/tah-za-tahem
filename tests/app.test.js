@@ -215,6 +215,16 @@ describe('rozbor si pamatuje, kde jsi skončil', () => {
     startApp(r3);
     expect(r3.querySelector('#moves').textContent).toBe('');
   });
+  test('po obnově ze zálohy (před reloadem) rozbor uložená data nepřepíše', () => {
+    startApp(document.createElement('div'));
+    boardHooks.onMove('e2e4');
+    localStorage.setItem('tzt-rozbor-v1', 'ZE-ZALOHY');
+    window.dispatchEvent(new Event('tzt-obnova'));
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    delete document.visibilityState;
+    expect(localStorage.getItem('tzt-rozbor-v1')).toBe('ZE-ZALOHY');
+  });
   test('poškozená paměť se nikdy nepřepíše bez zálohy', () => {
     localStorage.setItem('tzt-rozbor-v1', '{nesmysl');
     startApp(document.createElement('div'));

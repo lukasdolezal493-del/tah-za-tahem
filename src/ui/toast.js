@@ -56,7 +56,7 @@ export function showToast(note, { doc = document, ms } = {}) {
   }
   const rw = note.reward && REWARDS.find((r) => r.id === note.reward);
   if (rw) {
-    const prev = part(doc, 'div', 'toast-reward');
+    const prev = part(doc, 'div', 'toast-reward-prev');
     prev.innerHTML = rewardPreview(rw, { n: 4, pieces: ['wk', 'wq', 'bn'] }); // vlastní konstanty, žádný vstup uživatele
     el.appendChild(prev);
   }

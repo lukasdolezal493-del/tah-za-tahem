@@ -373,7 +373,7 @@ dialog, .cm-chessboard .promotion-dialog { color: var(--text); }
 .toast-ic.on { filter: drop-shadow(0 0 3px rgba(232,162,58,0.7)); }
 .toast-ic.new { animation: ic-forge 0.7s ease-out; }
 .toast-text { font-family: var(--font-body); font-weight: 600; font-size: 1.05rem; color: var(--text); }
-.toast-done, .toast-full { pointer-events: auto; min-height: 44px; border-color: var(--gold); }
+.toast-done, .toast-full, .toast-reward { pointer-events: auto; min-height: 44px; border-color: var(--gold); }
 .toast-done .toast-text { color: var(--gold); }
 .toast-full { background: linear-gradient(var(--blood), var(--blood-dark)); }
 .toast-full .toast-text, .toast-full .toast-head { color: #f3dc92; }
@@ -415,11 +415,11 @@ dialog, .cm-chessboard .promotion-dialog { color: var(--text); }
 @media (prefers-reduced-motion: reduce) { .gl-next .gl-medal { animation: none; } }
 
 /* Oznámení: odměna */
-.toast-reward { margin: 6px auto 4px; display: flex; justify-content: center; }
-.toast-reward .rw-board { width: 64px; height: 64px; }
-.toast-reward .rw-pieces svg { width: 46px; height: 46px; }
-.toast-reward { animation: ic-forge 0.8s ease-out; }
-.toast-reward + .toast-text { color: var(--gold); }
+.toast-reward-prev { margin: 6px auto 4px; display: flex; justify-content: center; animation: ic-forge 0.8s ease-out; }
+.toast-reward-prev .rw-board { width: 64px; height: 64px; }
+.toast-reward-prev .rw-pieces svg { width: 46px; height: 46px; }
+.toast-reward { border-color: var(--gold); }
+.toast-reward .toast-text { color: var(--gold); }
 
 /* Sbírka */
 .col-h { font-family: var(--font-head); font-weight: 600; font-size: 1.3rem; color: var(--gold); margin: 16px 0 8px; }
@@ -443,4 +443,4 @@ dialog, .cm-chessboard .promotion-dialog { color: var(--text); }
 .col-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .col-actions label.btn { cursor: pointer; }
 .toast { display: flex; flex-direction: column; align-items: center; }
-.toast-reward .rw-pieces { display: flex; }
+.toast-reward-prev .rw-pieces { display: flex; }

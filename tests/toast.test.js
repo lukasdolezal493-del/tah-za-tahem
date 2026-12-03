@@ -53,6 +53,15 @@ describe('oznámení denních úkolů', () => {
     expect(el.querySelector('.toast-head').textContent).toBe('Zahájení');
     el.remove();
   });
+  test('oznámení o odměně: náhled uvnitř má vlastní třídu a odkaz vede do Sbírky', async () => {
+    const { rewardNote } = await import('../src/program/day.js');
+    const { REWARDS } = await import('../src/program/rewards.js');
+    const el = showToast(rewardNote(REWARDS[2]), { ms: 50 });
+    expect(el.className).toBe('toast toast-reward');
+    expect(el.getAttribute('href')).toBe('#sbirka');
+    expect(el.querySelector('.toast-reward-prev .rw-pieces')).not.toBe(null);
+    el.remove();
+  });
   test('bublina: splněný úkol je odkaz na Dnes, posun ne', () => {
     const a = showToast({ kind: 'done', text: 'x' }, { ms: 50 });
     const b = showToast({ kind: 'progress', text: 'y' }, { ms: 50 });

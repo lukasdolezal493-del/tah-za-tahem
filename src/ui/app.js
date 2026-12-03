@@ -52,6 +52,8 @@ export function startApp(root, { onScanned = () => {}, storage = defaultStorage(
   root.innerHTML = LAYOUT;
   const $ = (id) => root.querySelector('#' + id);
   const state = { fens: [START], moves: [], idx: 0, line: null, engineError: false, db: null, game: null };
+  let frozen = false; // po obnově ze zálohy (před reloadem) už rozbor nesmí přepsat obnovená data
+  globalThis.addEventListener?.('tzt-obnova', () => { frozen = true; });
   let restoring = false; // během obnovy se neukládá (rozpracovaný stav by přepsal uložený rozbor)
 
   let engine;
@@ -362,7 +364,7 @@ export function startApp(root, { onScanned = () => {}, storage = defaultStorage(
 
   /** Uloží rozbor (partie nebo volná hra, pozice, rozbory tahů, klíčové okamžiky), ať jde navázat po zavření appky. */
   function save() {
-    if (restoring) return;
+    if (restoring || frozen) return;
     try {
       const g = state.game;
       const base = g?.branched ?? { fens: state.fens, moves: state.moves, idx: state.idx };

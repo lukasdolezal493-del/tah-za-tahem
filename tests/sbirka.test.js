@@ -10,7 +10,7 @@ import { renderCollection, mountCollection } from '../src/ui/collection-view.js'
 import { renderToday } from '../src/ui/today-view.js';
 import { recolor, SETS } from '../scripts/build-pieces.mjs';
 
-const mem = (init = {}) => { const m = new Map(Object.entries(init)); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), m }; };
+const mem = (init = {}) => { const m = new Map(Object.entries(init)); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), m }; };
 const withStreak = (length, unlocked = {}) => ({ ...normalizeProgram({ collection: { unlocked } }), streak: { length, lastDay: '2026-12-03', freezes: 0 } });
 
 describe('odměny za sérii', () => {
@@ -130,6 +130,21 @@ describe('záloha', () => {
     expect(b.getItem('tzt-program-v1')).toBe('{"xp":120}');
     expect(JSON.parse(b.getItem(BEFORE_RESTORE_KEY)).data['tzt-program-v1']).toBe('{"xp":5}');
     expect(backupName(new Date(2026, 11, 3))).toBe('tah-za-tahem-zaloha-2026-12-03.json');
+  });
+  test('obnova nahradí všechno: co v záloze chybí, smaže', () => {
+    const file = makeBackup(mem({ 'tzt-program-v1': '{"xp":1}' }));
+    const b = mem({ 'tzt-program-v1': '{"xp":5}', 'tzt-repertoar-v1': '{}' });
+    restoreBackup(b, file);
+    expect(b.getItem('tzt-repertoar-v1')).toBe(null);
+  });
+  test('když se uprostřed obnovy nevejde, vrátí se původní stav', () => {
+    const b = mem({ 'tzt-program-v1': '{"xp":5}', 'tzt-srs-v1': 'puvodni' });
+    const set = b.setItem; let n = 0;
+    b.setItem = (k, v) => { if (++n === 2) throw new Error('plno'); set(k, v); };
+    const r = restoreBackup(b, JSON.stringify({ app: 'tah-za-tahem', data: { 'tzt-program-v1': '{"xp":99}', 'tzt-srs-v1': 'nove' } }));
+    expect(r.ok).toBe(false);
+    expect(b.getItem('tzt-program-v1')).toBe('{"xp":5}');
+    expect(b.getItem('tzt-srs-v1')).toBe('puvodni');
   });
   test('cizí nebo rozbitý soubor nic nepřepíše', () => {
     const b = mem({ 'tzt-program-v1': '{"xp":5}' });
